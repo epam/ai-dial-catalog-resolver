@@ -26,8 +26,7 @@ import re
 import tempfile
 from dataclasses import dataclass
 
-import catalog_source
-import kinds
+from . import catalog_source, kinds
 
 __all__ = [
     "LinkContext",

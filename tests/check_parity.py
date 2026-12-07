@@ -16,9 +16,7 @@ import shlex
 import subprocess
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
-import yamlcore
+from ai_dial_catalog_resolver import yamlcore
 
 DEFAULT_ROOTS = [pathlib.Path(__file__).resolve().parent / "fixtures"]
 

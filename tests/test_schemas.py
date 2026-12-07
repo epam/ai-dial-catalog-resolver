@@ -9,14 +9,13 @@ import importlib.util
 import json
 import pathlib
 import re
-import sys
 
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+PKG = ROOT / "src" / "ai_dial_catalog_resolver"
 
-import schemas
+from ai_dial_catalog_resolver import schemas
 
 API = "catalog.dialx.ai/v1alpha1"
 SPEC = importlib.util.spec_from_file_location(
@@ -176,7 +175,7 @@ def test_name_for_maps_kinds_to_schemas():
 def test_dumps_is_the_committed_file():
     for name in schemas.NAMES:
         assert json.loads(schemas.dumps(name)) == json.loads(
-            (ROOT / f"schemas/{name}.json").read_text()
+            (PKG / f"schemas/{name}.json").read_text()
         )
 
 
@@ -301,7 +300,7 @@ def test_committed_schemas_match_a_regeneration():
     except OSError as error:
         pytest.skip(f"Core OpenAPI {schemas.CORE_VERSION} unavailable: {error}")
     expected = gen.generate(document_, OVERLAY, schemas.CORE_VERSION)
-    committed = gen.read_existing(ROOT / "schemas")
+    committed = gen.read_existing(PKG / "schemas")
     assert committed == expected, "run tools/gen_schemas.py --core-version " + (
         schemas.CORE_VERSION
     )
@@ -350,10 +349,10 @@ def test_group_metadata_is_open_and_requires_nothing():
 
 
 def test_schemas_agree_with_the_registry_bucket_rules():
-    import kinds
+    from ai_dial_catalog_resolver import kinds
 
     for name in PLATFORM_KINDS:
-        node = json.loads((ROOT / f"schemas/{name.lower()}.json").read_text())
+        node = json.loads((PKG / f"schemas/{name.lower()}.json").read_text())
         metadata = node["properties"]["metadata"]
         assert "metadata" in node["required"]
         allowed = next(
@@ -376,7 +375,7 @@ ALIAS_SPEC = {"presentAs": "model", "target": {"path": "models/m"}}
 
 
 def test_every_registry_kind_has_a_schema():
-    import kinds
+    from ai_dial_catalog_resolver import kinds
 
     # A schema kind's spec is itself a JSON Schema, checked by its own hook.
     exempt = {"CatalogSchema", "ApplicationTypeSchema"}
@@ -470,7 +469,7 @@ def test_schema_requires_what_the_provider_requires(kind, resource):
         for name, attribute in block["attributes"].items()
         if attribute.get("required") and name not in {"bucket", "path"}
     }
-    required = json.loads((ROOT / f"schemas/{kind.lower()}.json").read_text())[
+    required = json.loads((PKG / f"schemas/{kind.lower()}.json").read_text())[
         "properties"
     ]["spec"].get("required", [])
     have = {_snake(name) for name in required} | (
@@ -482,7 +481,7 @@ def test_schema_requires_what_the_provider_requires(kind, resource):
 def test_application_schema_checks_external_services_in_both_spellings():
     import jsonschema
 
-    schema = json.loads((ROOT / "schemas/application.json").read_text())
+    schema = json.loads((PKG / "schemas/application.json").read_text())
     spec = schema["properties"]["spec"]
 
     def errors(value):

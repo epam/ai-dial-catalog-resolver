@@ -5,14 +5,9 @@ fixture gives every model its path through the `placement` group
 (`metadata: {path: "@{name}"}`) and every standalone document its own.
 """
 
-import pathlib
 import re
-import sys
 
 import pytest
-
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
 from test_resources import PLACEMENT, Repo, _no_selection, fails
 
 

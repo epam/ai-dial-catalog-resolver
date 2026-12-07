@@ -33,7 +33,8 @@ def resolve(tmp_path, *args, env=None, mutate=None):
     result = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "resolve.py"),
+            "-m",
+            "ai_dial_catalog_resolver",
             *args,
         ],
         cwd=consumer,
@@ -236,7 +237,8 @@ def test_unset_secret_is_fatal(tmp_path):
     result = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "resolve.py"),
+            "-m",
+            "ai_dial_catalog_resolver",
             "--config",
             "config.yaml",
         ],
@@ -436,7 +438,8 @@ def test_paths_resolve_beside_the_config_file_from_another_directory(tmp_path):
     result = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "resolve.py"),
+            "-m",
+            "ai_dial_catalog_resolver",
             "--config",
             str(consumer / "config.yaml"),
         ],
@@ -470,7 +473,8 @@ def test_two_configs_resolve_two_environments(tmp_path):
     second = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "resolve.py"),
+            "-m",
+            "ai_dial_catalog_resolver",
             "--config",
             "prod.yaml",
             "--format",
@@ -496,7 +500,7 @@ def test_two_configs_resolve_two_environments(tmp_path):
 
 
 def test_matching_pin_runs(tmp_path):
-    import resolve as resolver
+    from ai_dial_catalog_resolver import resolve as resolver
 
     def mutate(consumer):
         path = consumer / "config.yaml"
@@ -506,6 +510,29 @@ def test_matching_pin_runs(tmp_path):
 
     result, _ = resolve(tmp_path, mutate=mutate)
     assert result.returncode == 0, result.stderr
+
+
+def test_unknown_version_never_satisfies_a_pin(tmp_path, monkeypatch):
+    from ai_dial_catalog_resolver import resolve as resolver
+
+    monkeypatch.setattr(resolver, "__version__", "0+unknown")
+    config = {"resolver": {"ref": "0.1.0"}}
+    with pytest.raises(resolver.ResolveError, match="config pins resolver 0.1.0"):
+        resolver.check_pinned_version(config)
+
+
+def test_version_is_read_from_the_installed_distribution(monkeypatch):
+    from importlib import metadata
+
+    from ai_dial_catalog_resolver import resolve as resolver
+
+    assert resolver._installed_version() == metadata.version("ai-dial-catalog-resolver")
+
+    def missing(_name):
+        raise metadata.PackageNotFoundError
+
+    monkeypatch.setattr(resolver.importlib_metadata, "version", missing)
+    assert resolver._installed_version() == "0+unknown"
 
 
 @pytest.mark.parametrize("ref", ["v9.9.9", "main", "abc1234"])
@@ -524,8 +551,7 @@ def test_mismatched_pin_refuses_to_run(tmp_path, ref):
 
 
 def test_yaml_output_reloads_to_the_same_data(tmp_path):
-    sys.path.insert(0, str(ROOT))
-    import yamlcore
+    from ai_dial_catalog_resolver import yamlcore
 
     _, json_out = resolve(tmp_path / "j")
     _, yaml_out = resolve(tmp_path / "y", "--format", "yaml")

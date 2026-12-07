@@ -6,16 +6,9 @@ back on `false`, `keys` being sorted, `null` deleting on merge, and YAML 1.1
 implicit resolvers that would rewrite catalog values.
 """
 
-import pathlib
-import sys
-
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
-import kinds
-import resolve
-import yamlcore
+from ai_dial_catalog_resolver import kinds, resolve, yamlcore
 
 # --- jq shims --------------------------------------------------------------
 

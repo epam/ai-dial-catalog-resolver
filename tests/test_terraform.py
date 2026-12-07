@@ -10,14 +10,10 @@ import pathlib
 import re
 import shutil
 import subprocess
-import sys
 
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
-import kinds
-import terraform
+from ai_dial_catalog_resolver import kinds, terraform
 
 
 def meta(path, bucket="platform"):

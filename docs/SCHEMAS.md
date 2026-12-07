@@ -3,7 +3,7 @@
 The resolver ships JSON Schemas (draft 2020-12) for the authoring documents of
 `Model`, `Role`, `Key`, `Route`, `Application`, `ToolSet`, `Interceptor`,
 `Translator` and `Alias`, and for the `Group` envelope. Print one with
-`resolve.py --print-schema model`, for example to point an editor at it
+`ai-dial-catalog-resolver --print-schema model`, for example to point an editor at it
 (`# yaml-language-server: $schema=...`).
 
 Each run checks every selected resource after its layers (catalog, groups,
@@ -63,7 +63,7 @@ every property the schemas permit, remembering that Terraform names parameters i
 snake_case (`baseUrl` is `base_url`) while Core and the schemas use camelCase (the Core integration tests and the provider
 fixture tests cover the two sides).
 
-The schemas in `schemas/` are generated from one pinned DIAL Core release
+The schemas in `src/ai_dial_catalog_resolver/schemas/` (shipped as package data) are generated from one pinned DIAL Core release
 (`schemas/meta.json`, which equals the Core version in `dial-core/`) and
 `overlay/overlay.json`, which corrects Core's OpenAPI where it does not match
 authoring documents (for example prices are strings and `unlimited` is a valid

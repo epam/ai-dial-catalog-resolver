@@ -48,10 +48,7 @@ import warnings
 import pytest
 from ruamel.yaml import YAML
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
-import terraform
-import yamlcore
+from ai_dial_catalog_resolver import terraform, yamlcore
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tests/.cache"
@@ -186,7 +183,15 @@ def resolve(config, fmt, env):
     out = output_dir(config)
     shutil.rmtree(out, ignore_errors=True)
     run(
-        [sys.executable, str(ROOT / "resolve.py"), "-c", str(config), "-f", fmt],
+        [
+            sys.executable,
+            "-m",
+            "ai_dial_catalog_resolver",
+            "-c",
+            str(config),
+            "-f",
+            fmt,
+        ],
         config.parent,
         env,
     )
@@ -408,7 +413,7 @@ def admin_validate(kind, spec):
 )
 def test_required_properties_agree_with_core(case, running_version):
     """The overlay's `required` lists are what Core (or the provider) needs."""
-    import schemas
+    from ai_dial_catalog_resolver import schemas
 
     assert admin_validate(case["kind"], case["spec"]) == case["core"]
     document = {

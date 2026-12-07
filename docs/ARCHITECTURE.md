@@ -11,7 +11,7 @@ normative behaviour, where it has been specified, in
 than repeating them.
 
 Code is referenced by file and function name (`resolve_environment` in
-[`resolve.py`](../resolve.py)), never by line number.
+[`resolve.py`](../src/ai_dial_catalog_resolver/resolve.py)), never by line number.
 
 ## 1. Purpose and scope
 
@@ -29,7 +29,7 @@ resolver combines them into one resolved file per resource, in `json`, `yaml`,
 
 What it is:
 
-- A standalone, versioned CLI (`resolve.py`) run from inside a consumer repo.
+- A standalone, versioned CLI (`ai-dial-catalog-resolver`) run from inside a consumer repo.
 - A pure function of its inputs: config, catalog, consumer files and process
   environment in; resolved files out. No state is kept between runs.
 - A port of an earlier `jq`/`yq` shell pipeline (`resolve.sh`), whose semantics
@@ -60,7 +60,7 @@ flowchart LR
         envs["resources/**/*.yaml<br/>(overrides, roles, ...)"]
     end
     procenv[/"Process environment<br/>@{env.NAME} values, CATALOG_TOKEN"/]
-    resolver["ai-dial-catalog-resolver<br/>resolve.py (CLI or Docker image)"]
+    resolver["ai-dial-catalog-resolver<br/>(CLI, pip package or Docker image)"]
     out["resolved/&lt;kind&gt;.&lt;name&gt;.&lt;fmt&gt;"]
     tf["Terraform with epam/aidial provider<br/>(aidial_model, aidial_role, aidial_catalog_schema, aidial_key, aidial_route)"]
     dial["DIAL / other JSON or YAML consumers"]
@@ -112,9 +112,9 @@ and `spec`.
 ### 3.2 Config model
 
 A config states only what it changes. Every global setting falls back to
-`DEFAULTS` in [`resolve.py`](../resolve.py), read through `setting()`; the
+`DEFAULTS` in [`resolve.py`](../src/ai_dial_catalog_resolver/resolve.py), read through `setting()`; the
 Terraform settings of each kind fall back to that kind's entry in
-[`kinds.py`](../kinds.py). The README documents each key.
+[`kinds.py`](../src/ai_dial_catalog_resolver/kinds.py). The README documents each key.
 
 | Area | Keys | Notes |
 |---|---|---|
@@ -184,7 +184,7 @@ re-executes the script under the repo's `.venv`, or prints the setup commands.
 
 `run` loads the config with `yamlcore.load`, takes the config file's directory as
 the project root, and calls `check_pinned_version`, which refuses to run if
-`resolver.ref` is set and does not equal `__version__` (a leading `v` is ignored).
+`resolver.ref` is set and does not equal `__version__` (read from the installed package metadata, `0+unknown` when not installed) (a leading `v` is ignored).
 
 ### 4.3 Catalog acquisition
 
@@ -454,13 +454,13 @@ flowchart LR
 
 | Module | Owns | Public surface used by others |
 |---|---|---|
-| [`resolve.py`](../resolve.py) | Entry point and the whole pipeline: config defaults, document scanning, selection, layering, `deep_merge`, `expand_references`, writing, pruning, `__version__` | (none; it is the top) |
-| [`kinds.py`](../kinds.py) | The registry: one `Kind` per resource kind (section, Terraform resource and defaults, selected-by-default, `validate` / `lint` / `prepare` hooks) | `KINDS`, `by_name`, `by_section`, `API_VERSION`, `KindError` |
-| [`schemas.py`](../schemas.py) | Loading the generated `schemas/*.json`, checking a document against one, printing one; `CORE_VERSION` from `schemas/meta.json` | `check`, `dumps`, `name_for`, `NAMES`, `CORE_VERSION`, `SchemaError` |
-| [`catalog_source.py`](../catalog_source.py) | Locating and fetching the catalog; HTTPS download with redirect and credential rules | `open_catalog`, `download`, `CatalogError`, `mask_url` |
-| [`apply.py`](../apply.py) | Dependency order and the HTTP push to a DIAL Core: PUT per resource, admin apply batch fallback, retries, summary | `order`, `push`, `describe_plan`, `report`, `Resource`, `Settings`, `ApplyError` |
-| [`terraform.py`](../terraform.py) | Turning a resolved spec into an `aidial_model` / `aidial_role` / `aidial_catalog_schema` resource | `render`, `load_schema`, `ProviderSchema`, `TerraformError` |
-| [`yamlcore.py`](../yamlcore.py) | Reading and writing YAML exactly as `yq` (go-yaml v3) does | `load`, `loads`, `dump` |
+| [`resolve.py`](../src/ai_dial_catalog_resolver/resolve.py) | Entry point and the whole pipeline: config defaults, document scanning, selection, layering, `deep_merge`, `expand_references`, writing, pruning, `__version__` | (none; it is the top) |
+| [`kinds.py`](../src/ai_dial_catalog_resolver/kinds.py) | The registry: one `Kind` per resource kind (section, Terraform resource and defaults, selected-by-default, `validate` / `lint` / `prepare` hooks) | `KINDS`, `by_name`, `by_section`, `API_VERSION`, `KindError` |
+| [`schemas.py`](../src/ai_dial_catalog_resolver/schemas.py) | Loading the generated `schemas/*.json` (package data), checking a document against one, printing one; `CORE_VERSION` from `schemas/meta.json` | `check`, `dumps`, `name_for`, `NAMES`, `CORE_VERSION`, `SchemaError` |
+| [`catalog_source.py`](../src/ai_dial_catalog_resolver/catalog_source.py) | Locating and fetching the catalog; HTTPS download with redirect and credential rules | `open_catalog`, `download`, `CatalogError`, `mask_url` |
+| [`apply.py`](../src/ai_dial_catalog_resolver/apply.py) | Dependency order and the HTTP push to a DIAL Core: PUT per resource, admin apply batch fallback, retries, summary | `order`, `push`, `describe_plan`, `report`, `Resource`, `Settings`, `ApplyError` |
+| [`terraform.py`](../src/ai_dial_catalog_resolver/terraform.py) | Turning a resolved spec into an `aidial_model` / `aidial_role` / `aidial_catalog_schema` resource | `render`, `load_schema`, `ProviderSchema`, `TerraformError` |
+| [`yamlcore.py`](../src/ai_dial_catalog_resolver/yamlcore.py) | Reading and writing YAML exactly as `yq` (go-yaml v3) does | `load`, `loads`, `dump` |
 
 Dependency rules that keep the modules separable:
 
@@ -563,7 +563,7 @@ pass through for Terraform to evaluate.
 
 ### 6.6 YAML parity
 
-[`yamlcore.py`](../yamlcore.py) wraps `ruamel.yaml` in YAML 1.2 mode and
+[`yamlcore.py`](../src/ai_dial_catalog_resolver/yamlcore.py) wraps `ruamel.yaml` in YAML 1.2 mode and
 overrides the timestamp resolver, so `displayVersion: 2025-08-07` stays a string
 as it does in go-yaml. A stock Python YAML loader would turn it into a date,
 changing catalog values and breaking JSON output. `tests/check_parity.py`
@@ -666,10 +666,10 @@ by hand.
 ### 8.1 Docker image
 
 The [`Dockerfile`](../Dockerfile) builds on `python:3.14-alpine`, installs
-the locked runtime dependencies with Poetry in a builder stage, copies the six runtime modules and `schemas/` to `/app` and sets
-`ENTRYPOINT ["python", "/app/resolve.py"]`. A new runtime module must be added
-to its `COPY` line (`tests/test_image.py` fails when one is missing); `overlay/`
-and `tools/` stay out of the image. Consumers mount their repo (the project root) read-only,
+the locked runtime dependencies with Poetry in a builder stage, builds the project into a wheel and installs it into the venv, and sets
+`ENTRYPOINT ["ai-dial-catalog-resolver"]`. A new module under
+`src/ai_dial_catalog_resolver/` ships with no further change; `overlay/` and
+`tools/` stay out of the image. Consumers mount their repo (the project root) read-only,
 point `output.path` at a mounted output directory, pass `--user` and forward
 secrets with `-e NAME`. See the [docker-usage spec](../openspec/specs/docker-usage/spec.md)
 and the README. The resolver can also run directly from a sibling checkout with
@@ -746,7 +746,7 @@ version, `terraform.PROVIDER_VERSION`, kept in step with
   covers the checks, the generator on a synthetic OpenAPI document, the
   `CORE_VERSION` pin against `dial-core/docker-compose.yml`, and that the
   committed schemas equal a regeneration (skipped without the cached or
-  fetchable Core OpenAPI). `test_image.py` guards the Dockerfile `COPY` lines.
+  fetchable Core OpenAPI). `test_image.py` guards the Dockerfile (package install, entrypoint).
 - **External oracles, as tools rather than tests.** `tests/check_parity.py`
   compares YAML loading with `yq`, and must be run after touching
   `yamlcore.py`. `tests/refresh_provider_schema.sh` re-exports the provider
@@ -796,11 +796,8 @@ and the README.
 - **Loose schemas.** Objects are not closed, so a misspelled property is not
   reported (the catalog's hand-written `schema/model-schema.json` did close
   `spec`). A Group's `spec` is not checked. The `validate` default is `warn`.
-- **Hard-coded version.** `__version__` in `resolve.py` is `0.1.0` and must be
-  bumped by hand in the commit that cuts a release, or a consumer pin to the
-  release tag fails the pin check.
-  `check_pinned_version` still accepts and strips a `v` prefix and prints
-  `v<version>` in its error.
+- **`v` prefix in the pin.** `check_pinned_version` still accepts and strips a
+  `v` prefix and prints `v<version>` in its error.
 - **Dockerfile.**
   - It installs `git` "for convenience", although nothing uses it and the
     fetch-remote-catalog design intended to drop it.
@@ -815,8 +812,7 @@ and the README.
 
 ### 11.4 Future directions
 
-- Derive `__version__` from release tags so the pin check and the tags cannot
-  disagree, and drop the `v` handling.
+- Drop the `v` handling in the pin check.
 - Document CI/CD after the GitHub migration.
 - Switch the `validate` default to `error` once the catalog and consumers are
   clean, and consider a warning-only report of unknown properties.

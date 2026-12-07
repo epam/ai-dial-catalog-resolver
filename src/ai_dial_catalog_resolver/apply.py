@@ -28,8 +28,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field, replace
 
-import kinds
-import terraform
+from . import kinds, terraform
 
 __all__ = [
     "ApplyError",

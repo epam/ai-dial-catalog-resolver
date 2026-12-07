@@ -10,7 +10,7 @@ MARKDOWNLINT ?= $(or $(shell command -v markdownlint-cli2 2>/dev/null),npx --yes
 # Any non-empty CI value (even 'false' or '0') means that CI is enabled
 CI ?=
 
-.PHONY: all init_env install build lint lint-md format test docker_build docker_run clean
+.PHONY: all init_env install build dist lint lint-md format test docker_build docker_run clean
 
 all: build
 
@@ -18,10 +18,16 @@ init_env:
 	$(if $(CI),,$(POETRY) env use $(POETRY_PYTHON))
 
 install: init_env
-	$(POETRY) install --no-root
+	$(POETRY) install
 
-# The resolver is a set of flat modules, not a package: "build" checks the image.
+# "build" installs the package and builds the image.
 build: install docker_build
+
+# Build the wheel and sdist into dist/ and validate their metadata (nothing is published).
+dist: install
+	rm -rf dist
+	$(POETRY) build
+	$(POETRY) run twine check --strict dist/*
 
 lint: install
 	$(POETRY) run ruff check .
@@ -50,4 +56,4 @@ docker_run: docker_build
 
 clean:
 	$(POETRY) env remove --all
-	rm -rf .pytest_cache .ruff_cache coverage.xml
+	rm -rf .pytest_cache .ruff_cache coverage.xml dist

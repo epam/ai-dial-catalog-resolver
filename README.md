@@ -24,8 +24,8 @@ Run it from the consumer repository, which supplies the config:
 
 ```bash
 cd consumer-repo
-../ai-dial-catalog-resolver/resolve.py
-../ai-dial-catalog-resolver/resolve.py --config prod.yaml --format yaml
+ai-dial-catalog-resolver
+ai-dial-catalog-resolver --config prod.yaml --format yaml
 ```
 
 A config describes one environment. To resolve several, keep one config file per
@@ -78,7 +78,7 @@ Every resource is a document with `apiVersion`, `kind`, `name`, optional `metada
 
 ## Schemas and validation
 
-The resolver ships JSON Schemas (draft 2020-12) for the authoring documents of every kind except the two schema kinds, and for the `Group` envelope. Print one with `resolve.py --print-schema model`; `validate: warn | error | off` (default `warn`) controls checking. Details, the schema list and how to regenerate them: [docs/SCHEMAS.md](docs/SCHEMAS.md).
+The resolver ships JSON Schemas (draft 2020-12) for the authoring documents of every kind except the two schema kinds, and for the `Group` envelope. Print one with `ai-dial-catalog-resolver --print-schema model`; `validate: warn | error | off` (default `warn`) controls checking. Details, the schema list and how to regenerate them: [docs/SCHEMAS.md](docs/SCHEMAS.md).
 
 ## Output formats
 
@@ -135,7 +135,7 @@ One pass handles every kind: scan, select, layer, merge, check, expand reference
 
 ## Setup
 
-`poetry install --no-root` (or `make install`) creates `.venv`; `resolve.py` re-execs itself under it. `make lint` and `make test` are what CI runs. Local Core and the devcontainer: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+`poetry install` (or `make install`) creates `.venv` and installs the package, so `poetry run ai-dial-catalog-resolver` works. `make lint` and `make test` are what CI runs. Local Core and the devcontainer: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). The package builds as a wheel and sdist (`make dist`) but is not published yet: [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ## Tests
 
@@ -153,7 +153,7 @@ assert it is current without this repo owning any consumer's data:
 ```bash
 cd consumer-repo
 for config in dev.yaml prod.yaml; do
-  ../ai-dial-catalog-resolver/resolve.py --config "$config"
+  ai-dial-catalog-resolver --config "$config"
 done
 git diff --exit-code resolved/
 ```

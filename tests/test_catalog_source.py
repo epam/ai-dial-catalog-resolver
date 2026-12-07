@@ -10,7 +10,6 @@ import functools
 import http.server
 import io
 import pathlib
-import sys
 import tarfile
 import threading
 import wsgiref.simple_server
@@ -23,10 +22,8 @@ from dulwich.server import FileSystemBackend
 from dulwich.web import HTTPGitApplication
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
 
-import catalog_source
-import resolve
+from ai_dial_catalog_resolver import catalog_source, resolve
 
 FIXTURES = ROOT / "tests/fixtures"
 

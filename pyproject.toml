@@ -4,6 +4,19 @@ version = "0.1.0"
 description = "Resolves a DIAL models catalog into per-resource json, yaml and Terraform files."
 readme = "README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "EPAM Systems" }]
+keywords = ["dial", "ai-dial", "catalog", "terraform", "llm", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Build Tools",
+]
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "ruamel.yaml>=0.18",
@@ -11,14 +24,31 @@ dependencies = [
     "dulwich>=0.22",
 ]
 
+[project.urls]
+Homepage = "https://github.com/epam/ai-dial-catalog-resolver"
+Source = "https://github.com/epam/ai-dial-catalog-resolver"
+Issues = "https://github.com/epam/ai-dial-catalog-resolver/issues"
+Changelog = "https://github.com/epam/ai-dial-catalog-resolver/releases"
+
+[project.scripts]
+ai-dial-catalog-resolver = "ai_dial_catalog_resolver.resolve:main"
+
 [tool.poetry]
-# A set of flat modules run as `python resolve.py`, not an installable package.
-package-mode = false
+packages = [{ include = "ai_dial_catalog_resolver", from = "src" }]
+# The sdist carries the tests so a reader can verify it; the wheel is the package only.
+# (listed one by one: a bare "tests" would also pull in the gitignored tests/.cache)
+include = [
+    { path = "tests/*.py", format = "sdist" },
+    { path = "tests/*.sh", format = "sdist" },
+    { path = "tests/fixtures", format = "sdist" },
+    { path = "tests/consumers", format = "sdist" },
+]
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0"
 pytest-cov = ">=5.0"
 ruff = ">=0.6"
+twine = "^7.0.0"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

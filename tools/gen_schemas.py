@@ -37,12 +37,11 @@ import pathlib
 import sys
 import urllib.request
 
+from ai_dial_catalog_resolver import kinds
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-
-import kinds
-
-SCHEMAS = ROOT / "schemas"
+PKG = ROOT / "src" / "ai_dial_catalog_resolver"
+SCHEMAS = PKG / "schemas"
 OVERLAY = ROOT / "overlay" / "overlay.json"
 CACHE = ROOT / "tests" / ".cache"
 OPENAPI_URL = "https://raw.githubusercontent.com/epam/ai-dial-core/{version}/docs/open_api_core.yaml"
