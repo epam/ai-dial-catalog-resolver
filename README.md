@@ -203,6 +203,12 @@ host never receives it. With the default variable unset, requests are
 anonymous; a `tokenEnv` you set explicitly must be set, or the run fails. Keep
 the token out of the config and the repo. Error messages never print it.
 
+In GitLab CI, set `tokenEnv: CI_JOB_TOKEN` (or `CATALOG_TOKEN: $CI_JOB_TOKEN`). When the
+token's value equals `CI_JOB_TOKEN`, git requests use the username `gitlab-ci-token`, which
+GitLab requires for job tokens; any other token uses `x-access-token`. `CI_JOB_TOKEN` is
+never sent unless a token variable carries it, and the catalog project must allow your
+project in its job token allowlist. Archive downloads do not support job tokens.
+
 In GitHub Actions, a catalog repository the workflow can read can use the job's own token: set
 `CATALOG_TOKEN: ${{ secrets.GITHUB_TOKEN }}` (or a personal access token for another repository).
 
@@ -1226,7 +1232,8 @@ pin only works once `__version__` matches the tag; see
   `catalog.location` costs a download each time.
 - **Catalog sources are HTTPS git and HTTPS archives only.** No SSH, S3 or local
   archive files. Archives support a Bearer token only, not another header name,
-  so a token that needs another header works for git only.
+  so a token that needs another header (such as a GitLab job token, which needs
+  `JOB-TOKEN`) works for git only.
 - **Validation is partial and warns by default.** Every kind except
   CatalogSchema and ApplicationTypeSchema, and group envelopes, are checked
   against generated schemas, but only as warnings until `validate: error` is

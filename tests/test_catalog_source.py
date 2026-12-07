@@ -310,6 +310,42 @@ def test_git_token_in_a_custom_token_env(git_server, tmp_path, monkeypatch):
     assert _basic("x-access-token") in git_server["seen"]
 
 
+def test_git_job_token_uses_gitlab_ci_token_username(git_server, tmp_path, monkeypatch):
+    monkeypatch.setenv("CATALOG_TOKEN", TOKEN)
+    monkeypatch.setenv("CI_JOB_TOKEN", TOKEN)
+    _open_git(git_server, tmp_path, "CATALOG_TOKEN")
+    assert _basic("gitlab-ci-token") in git_server["seen"]
+    assert _basic("x-access-token") not in git_server["seen"]
+
+
+def test_git_job_token_in_a_custom_token_env(git_server, tmp_path, monkeypatch):
+    monkeypatch.setenv("MY_TOKEN", TOKEN)
+    monkeypatch.setenv("CI_JOB_TOKEN", TOKEN)
+    monkeypatch.delenv("CATALOG_TOKEN", raising=False)
+    _open_git(git_server, tmp_path, "MY_TOKEN", explicit=True)
+    assert _basic("gitlab-ci-token") in git_server["seen"]
+
+
+def test_git_job_token_in_ci_job_token_env(git_server, tmp_path, monkeypatch):
+    monkeypatch.setenv("CI_JOB_TOKEN", TOKEN)
+    _open_git(git_server, tmp_path, "CI_JOB_TOKEN", explicit=True)
+    assert _basic("gitlab-ci-token") in git_server["seen"]
+
+
+def test_git_other_token_keeps_x_access_token(git_server, tmp_path, monkeypatch):
+    monkeypatch.setenv("CATALOG_TOKEN", TOKEN)
+    monkeypatch.setenv("CI_JOB_TOKEN", "different-job-token")
+    _open_git(git_server, tmp_path, "CATALOG_TOKEN")
+    assert _basic("x-access-token") in git_server["seen"]
+
+
+def test_git_job_token_alone_is_not_sent(git_server, tmp_path, monkeypatch):
+    monkeypatch.delenv("CATALOG_TOKEN", raising=False)
+    monkeypatch.setenv("CI_JOB_TOKEN", TOKEN)
+    _open_git(git_server, tmp_path, "CATALOG_TOKEN")
+    assert set(git_server["seen"]) == {None}
+
+
 def test_git_without_a_token_is_anonymous(git_server, tmp_path, monkeypatch):
     monkeypatch.delenv("CATALOG_TOKEN", raising=False)
     _open_git(git_server, tmp_path, "CATALOG_TOKEN")

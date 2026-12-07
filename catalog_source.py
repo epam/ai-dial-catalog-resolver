@@ -179,9 +179,15 @@ def _git_username(token):
 
     GitHub (personal access tokens, fine-grained tokens, the Actions
     `GITHUB_TOKEN`) accepts any non-empty username, so `x-access-token` is used.
+    GitLab accepts its CI job token only with the username `gitlab-ci-token`, so
+    that is used when the token's value equals `CI_JOB_TOKEN`. The comparison is by
+    value, so it works whatever variable carries the token. `CI_JOB_TOKEN` is
+    never sent on its own: an unset token variable stays anonymous.
     """
     if not token:
         return None
+    if token == os.environ.get("CI_JOB_TOKEN"):
+        return "gitlab-ci-token"
     return "x-access-token"
 
 
