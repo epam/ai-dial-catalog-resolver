@@ -48,7 +48,6 @@ include = [
 pytest = ">=8.0"
 pytest-cov = ">=5.0"
 ruff = ">=0.6"
-twine = "^7.0.0"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

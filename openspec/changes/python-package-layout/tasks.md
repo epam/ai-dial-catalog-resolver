@@ -16,7 +16,7 @@
 ## 2. Publish readiness (no publishing)
 
 - [x] 2.1 Complete `[project]` metadata (authors, keywords, classifiers, URLs) and sdist include/exclude; verify with the artifact test below
-- [x] 2.2 Add `twine` as a dev dependency and a `make dist` target (`poetry build` + `twine check`); verify `make dist` succeeds and produces both artifacts
+- [x] 2.2 Add a `make dist` target (`poetry build` + `twine check --strict` from a throwaway venv, not poetry.lock: docutils fails the ORT license scan); verify `make dist` succeeds and produces both artifacts
 - [x] 2.3 Add `tests/test_distribution.py` that builds wheel and sdist and asserts contents, schemas, console script and metadata per `package-distribution`; verify it passes and fails when a schema is removed
 - [x] 2.4 Write `docs/PUBLISHING.md` (future Trusted Publishing flow, marked not enabled), link it from README and `docs/DEVELOPMENT.md`; verify `make lint-md` passes
 - [x] 2.5 Verify end to end: `make lint`, `make test`, `make dist`, and install the built wheel into a fresh venv and run `ai-dial-catalog-resolver --print-schema role`

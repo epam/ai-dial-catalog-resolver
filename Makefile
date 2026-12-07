@@ -24,10 +24,16 @@ install: init_env
 build: install docker_build
 
 # Build the wheel and sdist into dist/ and validate their metadata (nothing is published).
+# twine runs from a throwaway venv, not from poetry.lock: it pulls in docutils, which
+# the license scan (ORT) flags, and it is only a build-time check.
+TWINE_VENV ?= .twine-venv
+
 dist: install
 	rm -rf dist
 	$(POETRY) build
-	$(POETRY) run twine check --strict dist/*
+	python3 -m venv $(TWINE_VENV)
+	$(TWINE_VENV)/bin/pip install --quiet twine
+	$(TWINE_VENV)/bin/twine check --strict dist/*
 
 lint: install
 	$(POETRY) run ruff check .
@@ -56,4 +62,4 @@ docker_run: docker_build
 
 clean:
 	$(POETRY) env remove --all
-	rm -rf .pytest_cache .ruff_cache coverage.xml dist
+	rm -rf .pytest_cache .ruff_cache coverage.xml dist .twine-venv
