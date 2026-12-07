@@ -98,12 +98,17 @@ jobs:
               echo "Could not obtain a GitHub OIDC token" >&2
               exit 1
             fi
-            echo "::add-mask::${token}"
             printf '%s' "$token"
           }
+          # Mask outside token_for: its stdout is captured, so a workflow
+          # command printed there would end up inside the value.
+          id_token="$(token_for "$AUDIENCE")"
+          echo "::add-mask::${id_token}"
+          wrong_aud_token="$(token_for "${AUDIENCE}-other")"
+          echo "::add-mask::${wrong_aud_token}"
           {
-            echo "DIAL_ID_TOKEN=$(token_for "$AUDIENCE")"
-            echo "DIAL_ID_TOKEN_WRONG_AUD=$(token_for "${AUDIENCE}-other")"
+            echo "DIAL_ID_TOKEN=${id_token}"
+            echo "DIAL_ID_TOKEN_WRONG_AUD=${wrong_aud_token}"
           } >> "$GITHUB_ENV"
       - name: Apply the fixture with the OIDC token
         run: poetry run python resolve.py -c tests/fixtures/ci-apply/config.yaml --apply
