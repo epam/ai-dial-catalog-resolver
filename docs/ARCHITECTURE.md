@@ -27,7 +27,7 @@ rules, reusable group fragments, overrides and their own resources. The
 resolver combines them into one resolved file per resource, in `json`, `yaml`,
 `tf` (HCL) or `tf.json`.
 
-**What it is**
+What it is:
 
 - A standalone, versioned CLI (`resolve.py`) run from inside a consumer repo.
 - A pure function of its inputs: config, catalog, consumer files and process
@@ -35,7 +35,7 @@ resolver combines them into one resolved file per resource, in `json`, `yaml`,
 - A port of an earlier `jq`/`yq` shell pipeline (`resolve.sh`), whose semantics
   it deliberately preserves (section 6.1).
 
-**What it is not**
+What it is not:
 
 - Not a deployer. It writes files; applying them (Terraform, DIAL Core config
   loading, Git commit) is the consumer's job. The one exception is the opt-in,
@@ -94,7 +94,7 @@ config resolves against it, whatever the current directory is, so the resolver
 can live anywhere. One config file describes one environment; a repo with
 several environments keeps one config file per environment.
 
-```
+```text
 consumer-repo/
   config.yaml                    # -c/--config; default path shown
   resources/**/*.yaml            # overrides and standalone resources (resourcesPath)

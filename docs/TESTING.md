@@ -65,7 +65,7 @@ plus a standalone role, key and route that apply cleanly to the local Core.
 DIAL_CORE_TEST_CATALOG=$PWD/tests/fixtures/catalog DIAL_CORE_TEST_DIR=tests/consumers/local-core .venv/bin/python -m pytest tests/test_core_integration.py -v
 ```
 
-A walkthrough of this use case is in [docs/LOCAL_CORE_TESTING.md](docs/LOCAL_CORE_TESTING.md).
+A walkthrough of this use case is in [docs/LOCAL_CORE_TESTING.md](LOCAL_CORE_TESTING.md).
 
 The running Core's version comes from its `/version` endpoint. A different version than
 `DIAL_CORE_TEST_VERSION`, or a `DIAL_CORE_TEST_VERSION` other than the pin, is a warning, not a failure.

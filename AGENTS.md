@@ -19,11 +19,11 @@ Guidance for AI coding agents working in this repo. See [README.md](README.md) f
 | `yamlcore.py` | YAML loading that mimics go-yaml / `yq` (e.g. `2025-08-07` stays a string). |
 | `tools/gen_schemas.py`, `overlay/`, `schemas/` | The schema generator (dev-only), its hand-written overlay (definition fixes and each kind's `required`), and its output: `model`, `role`, `key`, `route`, `application`, `toolset`, `interceptor`, `translator`, `alias`, `group` and `meta.json` (the pinned Core version). Regenerate with `tools/gen_schemas.py --core-version X.Y.Z`. |
 | `tests/` | pytest suite plus `check_parity.py` (a tool, not a test). Fixtures in `tests/fixtures/`. |
-| `dial-core/` | Dev-only local DIAL Core + Valkey (docker compose) for applying resolver output; it runs on the host (`dial-core/core.sh up|down|url`); the devcontainer reaches it as `http://host.docker.internal:8081`, from the host it is `localhost:8081`. Not shipped in the image. See its README. |
+| `dial-core/` | Dev-only local DIAL Core + Valkey (docker compose) for applying resolver output; it runs on the host (`dial-core/core.sh up`, `down` or `url`); the devcontainer reaches it as `http://host.docker.internal:8081`, from the host it is `localhost:8081`. Not shipped in the image. See its README. |
 | `openspec/` | Specs (`specs/`) and change proposals (`changes/`) for the OpenSpec workflow. Not shipped in the image. |
 | `.devcontainer/`, `.github/`, `Makefile`, `pyproject.toml` | Dockerfile-based devcontainer (bind-mounts the host `~/.claude`, `~/.claude.json` and `~/.agents`; the skills in `~/.claude/skills` symlink into `~/.agents`); GitHub Actions workflows (shared `epam/ai-dial-ci` PR and release workflows, which call `make lint` / `make test`, plus `core-integration.yml` for the Core tests). |
 | `docs/ARCHITECTURE.md` | Architecture: context, pipeline, modules, design decisions, extension guide, tech debt. |
-| `docs/*.md` | Reference docs split out of the README: `SCHEMAS.md`, `TERRAFORM_OUTPUT.md`, `APPLY.md`, `TESTING.md` (plus `LOCAL_CORE_TESTING.md`). The README keeps a short summary and a link for each. |
+| `docs/*.md` | Reference docs split out of the README: `DOCKER.md`, `CATALOG.md`, `RESOURCE_DOCUMENTS.md`, `REFERENCES.md`, `SCHEMAS.md`, `TERRAFORM_OUTPUT.md`, `APPLY.md`, `PIPELINE.md`, `VERSION_PINNING.md`, `DEVELOPMENT.md`, `TESTING.md`, `KNOWN_GAPS.md` (plus `LOCAL_CORE_TESTING.md`). The README keeps a short summary and a link for each; edit the page, not the stub. |
 
 The Dockerfile installs the locked runtime dependencies with Poetry in a builder stage and copies only `resolve.py`, `apply.py`, `catalog_source.py`, `kinds.py`, `schemas.py`, `terraform.py`, `yamlcore.py` and `schemas/` (`tests/test_image.py` guards it). **If you add a new runtime module, add it to the `COPY` line** or the image breaks.
 
@@ -32,11 +32,11 @@ The Dockerfile installs the locked runtime dependencies with Poetry in a builder
 ```bash
 poetry install --no-root                      # Poetry 2.x; POETRY_VIRTUALENVS_IN_PROJECT=true gives .venv
 make test                                    # pytest with coverage (or .venv/bin/python -m pytest tests/)
-make lint                                    # ruff check + ruff format --check, what CI lints with
+make lint                                    # ruff check + ruff format --check + markdownlint (make lint-md), what CI lints with
 .venv/bin/python tests/check_parity.py       # after touching yamlcore.py; needs yq + jq
 ```
 
-CI (`.github/workflows/`) calls `make lint` and `make test` on pull requests to `development`, and the Core integration jobs. Run both locally before pushing; format with `make format`. On pushes to `development`, `release.yml` runs the Core integration jobs, then the shared `epam/ai-dial-ci` release workflow, which publishes the multi-arch image to GHCR and Docker Hub, so users can pull it from either registry.
+CI (`.github/workflows/`) calls `make lint` and `make test` on pull requests to `development`, and the Core integration jobs. Run both locally before pushing; format with `make format`. Markdown (`README.md`, `AGENTS.md`, `docs/`) is linted with `markdownlint-cli2` (rules in `.markdownlint-cli2.yaml`; the devcontainer installs it, `make lint-md` falls back to `npx`). On pushes to `development`, `release.yml` runs the Core integration jobs, then the shared `epam/ai-dial-ci` release workflow, which publishes the multi-arch image to GHCR and Docker Hub, so users can pull it from either registry.
 
 ## Conventions and gotchas
 
@@ -52,4 +52,4 @@ CI (`.github/workflows/`) calls `make lint` and `make test` on pull requests to 
 - **Versioning and branching** follow the DIAL [branching strategy](https://github.com/epam/ai-dial/blob/main/CONTRIBUTING.md#branching-strategy): `development` is the single upstream branch; feature branches are squash-merged with Conventional Commits titles; each supported release will get a `release-<major>.<minor>` branch (none exists yet); releases are tagged `<major>.<minor>.<patch>` with no `v` prefix; patches go to `development` first and are cherry-picked into the release branch. The pin check compares `resolver.ref` with `__version__` in `resolve.py`, so the two must agree at release time; `__version__` is `0.1.0` and is bumped by hand in the commit that cuts a release.
 - **Tests use synthetic fixtures** under `tests/fixtures/` (catalog + consumer). Add a fixture case when adding a pipeline feature; don't depend on real catalog or consumer checkouts.
 - Python 3.14 is the target (CI and Docker). Dependencies are `ruamel.yaml`, `jsonschema` and `dulwich`, with `pytest` for tests; keep additions minimal.
-- Update the README (usage, output formats, "Known gaps") and the matching `docs/` reference page and `docs/ARCHITECTURE.md` (pipeline, extension guide, tech debt) when behavior changes. The README's test count and gap list go stale easily.
+- Update the README (usage, output formats) and the matching `docs/` reference page (including `docs/KNOWN_GAPS.md`) and `docs/ARCHITECTURE.md` (pipeline, extension guide, tech debt) when behavior changes. The README's test count and gap list go stale easily.
