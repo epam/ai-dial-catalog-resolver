@@ -1,0 +1,16 @@
+{
+  "_comment": "Minimal specs applied to Core's /v1/admin/validate (as `core`) and checked against the generated schema (as `schema`), to find each kind's required properties. They differ where the schema follows the Terraform provider rather than Core.",
+  "cases": [
+    {"kind": "Model", "spec": {}, "core": "VALID", "schema": false, "note": "aidial_model requires type"},
+    {"kind": "Model", "spec": {"type": "chat"}, "core": "VALID", "schema": true},
+    {"kind": "Model", "spec": {"type": "bogus"}, "core": "FAILED", "schema": false},
+    {"kind": "Role", "spec": {}, "core": "VALID", "schema": true},
+    {"kind": "Key", "spec": {}, "core": "FAILED", "schema": false, "note": "Key.key must be provided explicitly"},
+    {"kind": "Key", "spec": {"key": "k"}, "core": "FAILED", "schema": false, "note": "Project key is undefined"},
+    {"kind": "Key", "spec": {"key": "k", "project": "p"}, "core": "FAILED", "schema": false, "note": "at least one role must be assigned"},
+    {"kind": "Key", "spec": {"key": "k", "project": "p", "roles": ["r"]}, "core": "VALID", "schema": true},
+    {"kind": "Key", "spec": {"key": "k", "project": "p", "role": "r"}, "core": "VALID", "schema": true},
+    {"kind": "Route", "spec": {}, "core": "VALID", "schema": true},
+    {"kind": "Route", "spec": {"paths": ["/x"]}, "core": "VALID", "schema": true}
+  ]
+}

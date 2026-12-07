@@ -1,0 +1,8 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Interceptor
+name: audit
+metadata:
+  bucket: platform
+  path: audit
+spec:
+  endpoint: https://interceptors.example.com/audit

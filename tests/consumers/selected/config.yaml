@@ -1,0 +1,27 @@
+# Consumer for the local DIAL Core that exercises selection and layering
+# against a catalog (CI: tests/fixtures/catalog): label selectors (`&&`, `||`, `!=`), `names`,
+# `exclude`, a group, an override and standalone documents of every kind with
+# a Terraform resource (the json/yaml-only kinds need a config of their own).
+# Used with tests/test_core_integration.py.
+catalog:
+  ref: development
+
+groupsPath: groups/
+resourcesPath: resources/team/
+output:
+  path: resolved/selected/
+  format: tf.json
+
+resources:
+  models:
+    include:
+      # `select` and `names` are OR'd.
+      select: '.labels.provider == "acme" && .labels.adapter == "direct" || .labels.adapter == "dial" && .labels.status != "eol"'
+      names:
+        - beta.chat
+    exclude:
+      select: '.labels.capability == "embedding" || .name == "*-reasoning"'
+    groups:
+      - name: placement
+      - name: azure-upstreams
+        select: '.labels.provider == "acme"'

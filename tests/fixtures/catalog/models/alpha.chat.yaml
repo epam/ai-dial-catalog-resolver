@@ -1,0 +1,14 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Model
+name: alpha.chat
+labels:
+  adapter: direct
+  provider: acme
+spec:
+  type: chat
+  displayName: Alpha
+  displayVersion: 2025-08-07
+  overrideName: alpha
+  endpoint: ""
+  upstreams: []
+  userRoles: []

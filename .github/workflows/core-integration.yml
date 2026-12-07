@@ -1,0 +1,119 @@
+name: Core integration
+
+# Applies resolver output to a throwaway DIAL Core. Called from pr.yml and release.yml.
+# The catalog is the synthetic one in tests/fixtures/catalog, never a remote catalog.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.14"
+  POETRY_VERSION: 2.5.2
+  TERRAFORM_VERSION: 1.17.0
+
+jobs:
+  # Runs the Core integration tests (tests/test_core_integration.py): resolve as tf.json and
+  # tf, apply to the Core of dial-core/ with the epam/aidial provider, read back, destroy.
+  integration:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        consumer: [local-core, selected]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - name: Install dependencies
+        run: |
+          pip install "poetry==${POETRY_VERSION}"
+          poetry install --no-root
+      - name: Start Core
+        run: |
+          # Core runs as uid 1000 in the container; the runner's user is not that uid.
+          chmod -R a+rwx dial-core/core-data dial-core/core-logs
+          dial-core/core.sh up
+      - name: Integration tests
+        env:
+          DIAL_CORE_TEST_DIR: tests/consumers/${{ matrix.consumer }}
+          DIAL_CORE_TEST_URL: http://localhost:8081
+          DIAL_CORE_TEST_CATALOG: ${{ github.workspace }}/tests/fixtures/catalog
+        run: poetry run pytest tests/test_core_integration.py -v
+      - name: Core logs
+        if: failure()
+        run: docker compose -f dial-core/docker-compose.yml logs --tail 200 core || true
+      - name: Stop Core
+        if: always()
+        run: dial-core/core.sh down
+
+  # Applies a fixture with a GitHub Actions OIDC token as the only credential, and checks that
+  # Core rejects a missing or wrong-audience token. A separate job so that `id-token: write`
+  # is not granted to the job above. Fork and Dependabot pull requests get no OIDC token, so
+  # the job is skipped for them.
+  integration-jwt:
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AUDIENCE: dial-catalog-resolver-ci
+      CORE_URL: http://localhost:8081
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: |
+          pip install "poetry==${POETRY_VERSION}"
+          poetry install --only main --no-root
+      - name: Start Core with JWT verification
+        env:
+          GITHUB_REPOSITORY_PATH: ${{ github.repository }}
+        run: dial-core/ci/start-core.sh
+      - name: Obtain OIDC tokens
+        run: |
+          set -euo pipefail
+          token_for() {
+            response="$(curl -sSf -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+              "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=$1")"
+            token="$(printf '%s' "$response" | jq -r '.value')"
+            if [ -z "$token" ] || [ "$token" = "null" ]; then
+              echo "Could not obtain a GitHub OIDC token" >&2
+              exit 1
+            fi
+            printf '%s' "$token"
+          }
+          # Mask outside token_for: its stdout is captured, so a workflow
+          # command printed there would end up inside the value.
+          id_token="$(token_for "$AUDIENCE")"
+          echo "::add-mask::${id_token}"
+          wrong_aud_token="$(token_for "${AUDIENCE}-other")"
+          echo "::add-mask::${wrong_aud_token}"
+          {
+            echo "DIAL_ID_TOKEN=${id_token}"
+            echo "DIAL_ID_TOKEN_WRONG_AUD=${wrong_aud_token}"
+          } >> "$GITHUB_ENV"
+      - name: Apply the fixture with the OIDC token
+        run: poetry run python resolve.py -c tests/fixtures/ci-apply/config.yaml --apply
+      - name: Check that Core verifies tokens
+        run: dial-core/ci/check.sh
+      - name: Core logs
+        if: always()
+        run: docker logs core 2>&1 | tail -n 100 || true

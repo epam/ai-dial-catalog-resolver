@@ -1,0 +1,12 @@
+kind: Route
+apiVersion: catalog.dialx.ai/v1alpha1
+name: ci-health
+metadata:
+  path: ci-health
+spec:
+  paths: [/ci-health]
+  methods: [GET]
+  response:
+    status: 200
+    body: ok
+  rewritePath: false

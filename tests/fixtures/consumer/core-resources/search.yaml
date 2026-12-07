@@ -1,0 +1,10 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: ToolSet
+name: search
+metadata:
+  bucket: tools
+  path: search
+spec:
+  displayName: Search
+  endpoint: https://tools.example.com/mcp
+  transport: HTTP

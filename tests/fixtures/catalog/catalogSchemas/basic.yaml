@@ -1,0 +1,13 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: CatalogSchema
+name: basic
+metadata:
+  path: basic
+spec:
+  $id: https://schemas.example.com/basic
+  type: object
+  properties:
+    maxTokens:
+      type: integer
+    displayName:
+      type: string

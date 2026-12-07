@@ -1,0 +1,12 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Application
+name: chat-app
+metadata:
+  bucket: apps
+  path: chat-app
+spec:
+  displayName: Chat App
+  description: Fixture application
+  endpoint: https://apps.example.com/chat/completions
+  features:
+    rateEndpoint: https://apps.example.com/rate

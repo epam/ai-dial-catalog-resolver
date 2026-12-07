@@ -1,0 +1,8 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Group
+name: acme-upstreams
+spec:
+  upstreams:
+    - endpoint: https://acme-east.internal/v1
+      key: "@{env.FIXTURE_KEY}"
+      weight: 1

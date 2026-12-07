@@ -1,0 +1,9 @@
+kind: Key
+apiVersion: catalog.dialx.ai/v1alpha1
+name: sel-open
+metadata:
+  path: sel-open
+spec:
+  key: sel-open-key-0002
+  project: sel-open
+  roles: [sel-reader]

@@ -1,0 +1,8 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Model
+name: alpha.chat
+spec:
+  displayName: Alpha (dev)
+  userRoles:
+    - user
+  description: "@{spec.displayName} / @@{env.KEEP} / ${var.region} / {{ .Values.x }}"

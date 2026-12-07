@@ -1,0 +1,20 @@
+# Standalone model: no catalog counterpart, always resolved.
+kind: Model
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local.private-chat
+metadata:
+  path: local.private-chat
+spec:
+  type: chat
+  displayName: Private chat
+  description: "@{spec.displayName} on the local Core"
+  endpoint: https://private.example.com/chat
+  upstreams:
+    - endpoint: https://private.example.com/v1
+      key: private-key
+      weight: 1
+      tier: 0
+  pricing:
+    unit: token
+    prompt: "0.000001"
+    completion: "0.000002"

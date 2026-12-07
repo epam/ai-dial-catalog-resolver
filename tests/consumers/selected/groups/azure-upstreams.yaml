@@ -1,0 +1,13 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Group
+name: azure-upstreams
+spec:
+  upstreams:
+    - endpoint: https://azure-east.example.com/openai
+      key: azure-east-key
+      weight: 2
+      tier: 0
+    - endpoint: https://azure-west.example.com/openai
+      key: azure-west-key
+      weight: 1
+      tier: 0

@@ -1,0 +1,10 @@
+kind: Role
+apiVersion: catalog.dialx.ai/v1alpha1
+name: ci-user
+metadata:
+  path: ci-user
+spec:
+  limits:
+    dial.alpha.chat:
+      minute: 1000
+      day: unlimited

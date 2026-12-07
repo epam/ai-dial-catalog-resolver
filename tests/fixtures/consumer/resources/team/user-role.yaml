@@ -1,0 +1,15 @@
+kind: Role
+apiVersion: catalog.dialx.ai/v1alpha1
+name: user
+metadata:
+  path: user
+spec:
+  limits:
+    alpha.chat:
+      minute: 1000
+      day: unlimited
+  costLimit:
+    day: 50
+  share:
+    someapp:
+      minute: 10

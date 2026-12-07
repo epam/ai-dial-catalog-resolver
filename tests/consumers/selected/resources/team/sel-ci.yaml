@@ -1,0 +1,10 @@
+kind: Key
+apiVersion: catalog.dialx.ai/v1alpha1
+name: sel-ci
+metadata:
+  path: sel-ci
+spec:
+  key: sel-ci-key-0001
+  project: sel-ci
+  roles: [sel-reader, sel-admin]
+  secured: true

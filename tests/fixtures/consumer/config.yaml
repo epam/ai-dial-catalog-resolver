@@ -1,0 +1,25 @@
+# Fixture config. Deliberately unpinned (no `resolver` block) so the suite
+# runs against whatever version is checked out; the pin itself is covered by
+# its own test.
+catalog:
+  location: ../catalog
+
+groupsPath: groups/
+resourcesPath: resources/
+output:
+  path: resolved/dev/
+
+resources:
+  models:
+    include:
+      select: '.labels.adapter != "dial"'
+      names:
+        - dial.alpha.chat
+    exclude:
+      select: '.name == "*-reasoning"'
+    groups:
+      - name: placement
+      - name: acme-upstreams
+        select: '.labels.provider == "acme"'
+      - name: dial-endpoint
+        select: '.labels.adapter == "dial"'

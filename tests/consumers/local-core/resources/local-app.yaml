@@ -1,0 +1,10 @@
+kind: Application
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-app
+metadata:
+  bucket: platform
+  path: local-app
+spec:
+  displayName: Local app
+  endpoint: http://app.example.com/chat
+  userRoles: [local-user]

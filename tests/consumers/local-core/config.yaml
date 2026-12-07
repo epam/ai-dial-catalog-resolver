@@ -1,0 +1,29 @@
+# Consumer for the local DIAL Core (dial-core/), used with
+# tests/test_core_integration.py. The test resolves it as tf.json and tf
+# (applied to Core) and as json and yaml (compared), so `output.format` is
+# only the default for a manual run.
+#
+# The catalog is the resolver default (epam/ai-dial-resource-catalog). CI and the
+# examples in the README point it at tests/fixtures/catalog instead, with
+# DIAL_CORE_TEST_CATALOG=$PWD/tests/fixtures/catalog.
+catalog:
+  ref: development
+
+resourcesPath: resources/
+output:
+  path: resolved/local-core/
+  format: tf.json
+
+resources:
+  models:
+    # Roles, keys and routes are standalone documents under resources/.
+    # Narrow this to the models whose ${env.*} secrets you have set; with no
+    # `include` every catalog model is resolved. Each model's `metadata.path`
+    # comes from the `placement` group; Core only allows the `platform` bucket,
+    # which is the default.
+    include:
+      names:
+        - beta.chat
+        - dial.alpha.chat
+    groups:
+      - name: placement

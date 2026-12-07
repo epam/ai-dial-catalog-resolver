@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DIAL Role document",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "metadata"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "catalog.dialx.ai/v1alpha1"
+    },
+    "kind": {
+      "const": "Role"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "bucket": {
+          "anyOf": [
+            {
+              "enum": [
+                "platform"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            }
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "properties": {
+        "costLimit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CostLimit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limits": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MapStringLimit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "share": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MapStringShareResourceLimit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "CostLimit": {
+      "type": "object",
+      "properties": {
+        "minute": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CostLimitValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "day": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CostLimitValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "week": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CostLimitValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "month": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CostLimitValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "CostLimitValue": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "const": "unlimited"
+        }
+      ]
+    },
+    "Limit": {
+      "type": "object",
+      "properties": {
+        "minute": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LimitValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "day": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LimitValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "week": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LimitValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "month": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LimitValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requestHour": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LimitValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requestDay": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LimitValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "LimitValue": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "const": "unlimited"
+        }
+      ]
+    },
+    "MapStringLimit": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Limit"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "MapStringShareResourceLimit": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ShareResourceLimit"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "ShareResourceLimit": {
+      "type": "object",
+      "properties": {
+        "invitation_ttl": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_accepted_users": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

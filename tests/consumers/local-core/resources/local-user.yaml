@@ -1,0 +1,8 @@
+kind: Role
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-user
+metadata:
+  path: local-user
+spec:
+  costLimit:
+    day: 50

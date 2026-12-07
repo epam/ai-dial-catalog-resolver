@@ -1,0 +1,26 @@
+{
+  "identityProviders": {
+    "github": {
+      "jwksUrl": "https://token.actions.githubusercontent.com/.well-known/jwks",
+      "issuerPattern": "^https://token\\.actions\\.githubusercontent\\.com$",
+      "audience": "@AUDIENCE@",
+      "rolePath": "repository",
+      "rolesDelimiter": " "
+    }
+  },
+  "access": {
+    "admin": {
+      "rules": [
+        {
+          "function": "EQUAL",
+          "source": "roles",
+          "targets": ["@GITHUB_REPOSITORY_PATH@"]
+        }
+      ]
+    }
+  },
+  "encryption": {
+    "key": "key",
+    "secret": "secret"
+  }
+}

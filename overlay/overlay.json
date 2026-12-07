@@ -1,0 +1,291 @@
+{
+  "defs": {
+    "LocalizedValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/MapStringString"
+        }
+      ]
+    },
+    "ModelType": {
+      "type": "string",
+      "enum": [
+        "chat",
+        "completion",
+        "embedding"
+      ]
+    },
+    "Pattern": {
+      "type": "string"
+    },
+    "Limit": {
+      "type": "object",
+      "properties": {
+        "minute": {
+          "$ref": "#/$defs/LimitValue"
+        },
+        "day": {
+          "$ref": "#/$defs/LimitValue"
+        },
+        "week": {
+          "$ref": "#/$defs/LimitValue"
+        },
+        "month": {
+          "$ref": "#/$defs/LimitValue"
+        },
+        "requestHour": {
+          "$ref": "#/$defs/LimitValue"
+        },
+        "requestDay": {
+          "$ref": "#/$defs/LimitValue"
+        }
+      }
+    },
+    "CostLimit": {
+      "type": "object",
+      "properties": {
+        "minute": {
+          "$ref": "#/$defs/CostLimitValue"
+        },
+        "day": {
+          "$ref": "#/$defs/CostLimitValue"
+        },
+        "week": {
+          "$ref": "#/$defs/CostLimitValue"
+        },
+        "month": {
+          "$ref": "#/$defs/CostLimitValue"
+        }
+      }
+    },
+    "LimitValue": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "const": "unlimited"
+        }
+      ]
+    },
+    "CostLimitValue": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "const": "unlimited"
+        }
+      ]
+    },
+    "PricingRate": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "rate": {
+              "type": "string"
+            },
+            "test": {
+              "$ref": "#/$defs/Condition"
+            },
+            "ifTrue": {
+              "$ref": "#/$defs/PricingRate"
+            },
+            "ifFalse": {
+              "$ref": "#/$defs/PricingRate"
+            }
+          }
+        }
+      ]
+    },
+    "UpstreamAuthConfig": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "$ref": "#/$defs/UpstreamAuthType"
+            },
+            "headerName": {
+              "type": "string",
+              "description": "Required for CUSTOM_HEADER, not allowed otherwise"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/UpstreamAuthType"
+        }
+      ]
+    },
+    "AliasTarget": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "id": {},
+        "path": {
+          "type": "string"
+        },
+        "version": {}
+      }
+    },
+    "ExternalServiceAuthSettingsCamel": {
+      "type": "object",
+      "properties": {
+        "authenticationType": {
+          "type": "string",
+          "enum": [
+            "OAUTH",
+            "API_KEY",
+            "NONE",
+            "DIAL_NATIVE"
+          ]
+        },
+        "apiKeyHeader": {
+          "type": "string"
+        },
+        "authorizationEndpoint": {
+          "type": "string"
+        },
+        "tokenEndpoint": {
+          "type": "string"
+        },
+        "clientId": {
+          "type": "string"
+        },
+        "clientSecret": {
+          "type": "string"
+        },
+        "codeVerifier": {
+          "type": "string"
+        },
+        "scopesSupported": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "discoveryUrl": {
+          "type": "string"
+        }
+      }
+    },
+    "ExternalServiceCamel": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "authSettings": {
+          "$ref": "#/$defs/ExternalServiceAuthSettingsCamel"
+        }
+      }
+    }
+  },
+  "kinds": {
+    "Model": {
+      "required": [
+        "type"
+      ],
+      "reasons": {
+        "type": "the aidial_model resource requires `type`; Core's own validation accepts a model without it, so this follows the provider"
+      }
+    },
+    "Role": {
+      "required": [],
+      "reasons": {}
+    },
+    "Key": {
+      "required": [
+        "key",
+        "project"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "role"
+          ]
+        },
+        {
+          "required": [
+            "roles"
+          ]
+        }
+      ],
+      "reasons": {
+        "key": "Core rejects a key without it: `Key.key must be provided explicitly`",
+        "project": "Core rejects a key without it: `Project key is undefined`",
+        "role|roles": "Core rejects a key with no role: `at least one role must be assigned to the key`"
+      }
+    },
+    "Route": {
+      "required": [],
+      "reasons": {}
+    },
+    "Application": {
+      "required": [],
+      "properties": {
+        "externalServices": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ExternalServiceCamel"
+          }
+        },
+        "allowUserExternalServices": {
+          "type": "boolean"
+        }
+      },
+      "reasons": {
+        "externalServices": "Core's OpenAPI describes `external_services` in snake_case only, but Core's PUT also accepts camelCase (checked on 0.50.2), which is the spelling every other authoring property uses; this adds the camelCase property and its definitions, the snake_case ones stay",
+        "allowUserExternalServices": "camelCase twin of the OpenAPI's `allow_user_external_services`, for the same reason"
+      }
+    },
+    "ToolSet": {
+      "required": [],
+      "reasons": {}
+    },
+    "Interceptor": {
+      "required": [
+        "endpoint"
+      ],
+      "reasons": {
+        "endpoint": "the aidial_interceptor resource requires `endpoint`; Core's own validation accepts an interceptor without it, so this follows the provider"
+      }
+    },
+    "Translator": {
+      "required": [
+        "baseUrl",
+        "in",
+        "out"
+      ],
+      "reasons": {
+        "baseUrl": "the aidial_translator resource requires `base_url`; Core accepts a translator without it, so this follows the provider",
+        "in": "the aidial_translator resource requires `in`; Core accepts a translator without it, so this follows the provider",
+        "out": "the aidial_translator resource requires `out`; Core accepts a translator without it, so this follows the provider"
+      }
+    },
+    "Alias": {
+      "required": [
+        "presentAs",
+        "target"
+      ],
+      "reasons": {
+        "presentAs": "the aidial_alias resource requires `present_as`; Core accepts an alias without it, so this follows the provider",
+        "target": "the aidial_alias resource requires `target_path`, which comes from `target.path`; Core accepts an alias without a target, so this follows the provider (`path` is required inside `target` for the same reason, the AliasTarget fix in `defs`)"
+      }
+    }
+  }
+}

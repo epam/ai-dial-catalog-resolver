@@ -1,0 +1,5 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Group
+name: placement
+metadata:
+  path: "@{name}"

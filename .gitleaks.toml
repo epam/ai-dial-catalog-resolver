@@ -1,0 +1,11 @@
+# Gitleaks config: extend the default rules and allowlist placeholder keys for
+# the local dev DIAL Core and test constants (not real credentials).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder keys for the local dev DIAL Core and tests"
+paths = [
+  '''dial-core/(\.env\.example|README\.md|docker-compose\.yml|ci/start-core\.sh)''',
+  '''tests/test_(apply|apply_contract|core_integration)\.py''',
+]

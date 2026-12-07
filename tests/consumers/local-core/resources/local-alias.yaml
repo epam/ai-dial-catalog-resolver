@@ -1,0 +1,10 @@
+kind: Alias
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-alias
+metadata:
+  path: local-alias
+spec:
+  presentAs: application
+  target:
+    path: applications/local-app
+  userRoles: [local-user]
