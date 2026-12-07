@@ -1,16 +1,15 @@
 # Terraform output
 
-
 `tf` and `tf.json` render the same attribute map through two emitters, so the
 two formats never disagree. `bucket` and `path` are the document's
-[`metadata`](../README.md#placement-metadata). The resource type is fixed per kind
+[`metadata`](RESOURCE_DOCUMENTS.md#placement-metadata). The resource type is fixed per kind
 (`aidial_model`, `aidial_role`, `aidial_catalog_schema`, `aidial_key`,
 `aidial_route`, `aidial_application_type_schema`), and `name` is never written:
 the provider computes it, because DIAL Core derives it from the path. There are
 no per-kind Terraform settings. The only Terraform
 settings are the global `terraform.schema` and `terraform.linkReferences`.
 
-### Links between resources
+## Links between resources
 
 Some fields name another resource: `catalogSchemaId` (model, application,
 toolset, interceptor), an application's `applicationTypeSchemaId`, the roles
@@ -62,7 +61,7 @@ terraform:
   linkReferences: false             # default: true
 ```
 
-### Provider schema
+## Provider schema
 
 By default the renderer decides from key names alone which keys to rename and
 which values are data to pass through (the rules below). Those rules can fall

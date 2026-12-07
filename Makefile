@@ -4,11 +4,13 @@ POETRY ?= poetry
 POETRY_PYTHON ?= python
 DOCKER ?= docker
 ARGS ?=
+# Use the installed markdownlint-cli2 (the devcontainer has it), else fetch the pinned version
+MARKDOWNLINT ?= $(or $(shell command -v markdownlint-cli2 2>/dev/null),npx --yes markdownlint-cli2@0.24.2)
 
 # Any non-empty CI value (even 'false' or '0') means that CI is enabled
 CI ?=
 
-.PHONY: all init_env install build lint format test docker_build docker_run clean
+.PHONY: all init_env install build lint lint-md format test docker_build docker_run clean
 
 all: build
 
@@ -24,10 +26,16 @@ build: install docker_build
 lint: install
 	$(POETRY) run ruff check .
 	$(POETRY) run ruff format --check .
+	$(MAKE) lint-md
+
+# Markdown: README.md, AGENTS.md and docs/ (rules in .markdownlint-cli2.yaml)
+lint-md:
+	$(MARKDOWNLINT)
 
 format: install
 	$(POETRY) run ruff check --fix .
 	$(POETRY) run ruff format .
+	$(MARKDOWNLINT) --fix
 
 # Core integration tests need a running Core: see dial-core/README.md and
 # docs/LOCAL_CORE_TESTING.md (they are skipped unless DIAL_CORE_TEST_DIR is set).

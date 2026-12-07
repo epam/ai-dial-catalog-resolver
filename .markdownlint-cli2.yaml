@@ -1,0 +1,15 @@
+# Markdown lint for the README and docs/ (OpenSpec files follow the openspec tool's own layout) (make lint-md).
+config:
+  default: true
+  MD013: false   # line length: prose is wrapped by hand, tables and links run long
+  MD033: false   # inline HTML (<br/> in mermaid labels, <details>)
+  MD041: false   # first line need not be a top-level heading (generated/OpenSpec files)
+  MD060: false   # table column alignment: tables are written compactly
+globs:
+  - "README.md"
+  - "AGENTS.md"
+  - "docs/**/*.md"
+  - "dial-core/README.md"
+ignores:
+  - "**/node_modules/**"
+  - ".venv/**"

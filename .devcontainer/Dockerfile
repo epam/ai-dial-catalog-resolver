@@ -26,7 +26,9 @@ COPY --from=node:26-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
-RUN npm install -g @anthropic-ai/claude-code @fission-ai/openspec
+ARG MARKDOWNLINT_CLI2_VERSION=0.24.2
+
+RUN npm install -g @anthropic-ai/claude-code @fission-ai/openspec "markdownlint-cli2@${MARKDOWNLINT_CLI2_VERSION}"
 
 RUN useradd -m -s /bin/bash -u 1000 node \
     && echo "node ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/node
