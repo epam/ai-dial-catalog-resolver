@@ -12,9 +12,6 @@ import sys
 
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
-
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests/fixtures"
 ENV = {
@@ -75,7 +72,7 @@ class Repo:
 
     def run(self, *args):
         return subprocess.run(
-            [sys.executable, str(ROOT / "resolve.py"), *args],
+            [sys.executable, "-m", "ai_dial_catalog_resolver", *args],
             cwd=self.consumer,
             capture_output=True,
             text=True,
@@ -953,7 +950,7 @@ def test_validate_flag_with_validate_off_is_an_error(repo):
 
 def test_print_schema_needs_no_config(tmp_path):
     result = subprocess.run(
-        [sys.executable, str(ROOT / "resolve.py"), "--print-schema", "role"],
+        [sys.executable, "-m", "ai_dial_catalog_resolver", "--print-schema", "role"],
         cwd=tmp_path,
         capture_output=True,
         text=True,

@@ -7,19 +7,12 @@ route name.
 """
 
 import dataclasses
-import pathlib
 import re
-import sys
 
 import pytest
-
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
 from test_resources import Repo, fails
 
-import kinds
-import resolve
-import terraform
+from ai_dial_catalog_resolver import kinds, resolve, terraform
 
 ROLE_LINK = "aidial_role.user.name"
 SCHEMA_LINK = "aidial_catalog_schema.basic.schema_id"

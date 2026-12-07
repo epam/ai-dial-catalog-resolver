@@ -26,6 +26,7 @@ Releases follow the DIAL
 `release-<major>.<minor>` branch, and each release is tagged
 `<major>.<minor>.<patch>` with no `v` prefix (a leading `v` in `resolver.ref`
 is still ignored). Patches land on `development` first and are cherry-picked
-into the release branch. The pin check compares against `__version__` in
-`resolve.py`, so it must match the tag a release is cut from. The first public
-release is `0.1.0`; bump `__version__` in the commit that cuts each release.
+into the release branch. The pin check compares against the installed package version, which comes from
+`version` in `pyproject.toml` (the only place it is written), so it must match
+the tag a release is cut from. The first public release is `0.1.0`. A resolver
+that is not installed reports `0+unknown`, which never satisfies a pin.

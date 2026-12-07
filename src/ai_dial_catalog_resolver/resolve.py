@@ -37,8 +37,6 @@ on the right-hand side of a merge deletes the key.
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
-
 import argparse
 import copy
 import json
@@ -47,48 +45,28 @@ import pathlib
 import re
 import sys
 from dataclasses import dataclass
-
-
-def _ensure_dependencies():
-    """Re-exec under the project venv if the current interpreter lacks ruamel.
-
-    `python3 resolve.py` is what people actually type, and on a machine with no
-    system-wide ruamel that fails with a bare ImportError from two files deep.
-    Hand off to .venv if it is there, and otherwise say exactly how to build it.
-    """
-    try:
-        import ruamel.yaml  # noqa: F401
-
-        return
-    except ImportError:
-        pass
-
-    here = pathlib.Path(__file__).resolve().parent
-    venv_python = here / ".venv/bin/python"
-
-    # The identity check stops an exec loop if the venv itself is incomplete.
-    if venv_python.is_file() and pathlib.Path(sys.executable).resolve() != venv_python:
-        os.execv(
-            str(venv_python),
-            [str(venv_python), str(pathlib.Path(__file__).resolve()), *sys.argv[1:]],
-        )
-
-    sys.exit(
-        "Error: ruamel.yaml is not installed for this interpreter.\n"
-        f"  cd {here} && POETRY_VIRTUALENVS_IN_PROJECT=true poetry install --no-root"
-    )
-
-
-_ensure_dependencies()
+from importlib import metadata as importlib_metadata
 
 from ruamel.yaml import YAMLError
 
-import apply
-import catalog_source
-import kinds
-import schemas
-import terraform
-import yamlcore
+from . import apply, catalog_source, kinds, schemas, terraform, yamlcore
+
+DISTRIBUTION = "ai-dial-catalog-resolver"
+
+
+def _installed_version():
+    """The installed distribution's version: pyproject.toml is its only source.
+
+    `0+unknown` (never equal to a release tag) when the modules are imported
+    from a tree that was not installed, so a `resolver.ref` pin fails loudly.
+    """
+    try:
+        return importlib_metadata.version(DISTRIBUTION)
+    except importlib_metadata.PackageNotFoundError:
+        return "0+unknown"
+
+
+__version__ = _installed_version()
 
 YAML_SUFFIXES = {".yaml", ".yml"}
 
@@ -1452,7 +1430,3 @@ def main(argv=None):
         print(f"Error: {error}", file=sys.stderr)
         return 1
     return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

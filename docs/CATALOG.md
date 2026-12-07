@@ -47,7 +47,7 @@ In GitHub Actions, a catalog repository the workflow can read can use the job's 
 
 ```bash
 export CATALOG_TOKEN=ghp_xxxxxxxx
-../ai-dial-catalog-resolver/resolve.py
+ai-dial-catalog-resolver
 ```
 
 **Environment references.** `location`, `ref` and `path` may use

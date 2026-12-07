@@ -37,7 +37,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install "poetry==${POETRY_VERSION}"
-          poetry install --no-root
+          poetry install
       - name: Start Core
         run: |
           # Core runs as uid 1000 in the container; the runner's user is not that uid.
@@ -82,7 +82,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install "poetry==${POETRY_VERSION}"
-          poetry install --only main --no-root
+          poetry install --only main
       - name: Start Core with JWT verification
         env:
           GITHUB_REPOSITORY_PATH: ${{ github.repository }}
@@ -111,7 +111,7 @@ jobs:
             echo "DIAL_ID_TOKEN_WRONG_AUD=${wrong_aud_token}"
           } >> "$GITHUB_ENV"
       - name: Apply the fixture with the OIDC token
-        run: poetry run python resolve.py -c tests/fixtures/ci-apply/config.yaml --apply
+        run: poetry run ai-dial-catalog-resolver -c tests/fixtures/ci-apply/config.yaml --apply
       - name: Check that Core verifies tokens
         run: dial-core/ci/check.sh
       - name: Core logs

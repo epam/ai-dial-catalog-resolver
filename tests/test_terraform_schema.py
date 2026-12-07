@@ -8,16 +8,11 @@ widened to allow it; the production rule (HTTPS only) has its own test.
 import http.server
 import json
 import pathlib
-import sys
 import threading
 
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
-import catalog_source
-import kinds
-import terraform
+from ai_dial_catalog_resolver import catalog_source, kinds, terraform
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "provider-schema.json"
 MODEL = "registry.terraform.io/epam/aidial"

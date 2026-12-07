@@ -1,13 +1,14 @@
 # Setup
 
 ```bash
-poetry install --no-root   # Poetry 2.x; make install does the same
+poetry install   # Poetry 2.x; installs the project too. make install does the same
 ```
 
 With `POETRY_VIRTUALENVS_IN_PROJECT=true` (the devcontainer sets it) the environment is `.venv`.
-`resolve.py` re-execs itself under `.venv` when the interpreter it was started
-with lacks the dependencies, so `python3 resolve.py` works without activating
-anything. If there is no venv it prints the setup commands.
+The project is installed into it, so `.venv/bin/ai-dial-catalog-resolver` and
+`.venv/bin/python -m ai_dial_catalog_resolver` run the sources in `src/`. The
+version comes from the installed metadata, so run `poetry install` again after
+editing `version` in `pyproject.toml`.
 
 A devcontainer (`.devcontainer/`) provides Python 3.14, `yq`, `jq`, `ruff` and
 Claude Code, and creates the venv on first start. A local DIAL Core to apply
@@ -48,3 +49,6 @@ Notes on the development environment:
   `.gitkeep`). The home volume `ai-dial-catalog-resolver-home` persists the venv,
   Terraform plugin cache and shell history across rebuilds.
 - The unit tests (`pytest tests/`) never need Core.
+
+Building the distributable package (`make dist`) and the plan for publishing it:
+[PUBLISHING.md](PUBLISHING.md).

@@ -11,7 +11,7 @@
 | `tests/test_links.py` | links between resources: the name index, HCL and Terraform JSON output, literal fallback, the setting, cycles |
 | `tests/test_resources.py` | documents, selection, layering, output and schema validation, through the CLI |
 | `tests/test_schemas.py` | the generated schemas, the generator, and the pins that keep them in step with Core |
-| `tests/test_image.py` | the Dockerfile `COPY` lines cover every module and schema file the resolver needs |
+| `tests/test_image.py` | the Dockerfile builds and installs the package and runs the console script; dev-only directories stay out of the image |
 | `tests/test_terraform.py` | unit tests for the HCL/JSON renderers: key mapping, escaping, fmt alignment |
 | `tests/test_terraform_schema.py` | provider schema loading, resource lookup, type-driven key mapping, the unknown-key warning |
 | `tests/test_catalog_source.py` | local/git/archive catalogs against localhost servers: refs, tokens, redirects, unsafe archives, env references |

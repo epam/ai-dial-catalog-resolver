@@ -1,60 +1,54 @@
-"""The Dockerfile copies what the resolver needs at run time, and nothing is missed."""
+"""The Dockerfile installs the package, and the dev-only parts stay out of the image."""
 
 import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCKERFILE = (ROOT / "Dockerfile").read_text()
-# Modules the resolver imports, found from its own import lines.
-LOCAL_MODULES = {path.stem for path in ROOT.glob("*.py")}
+PYPROJECT = (ROOT / "pyproject.toml").read_text()
 
 
-def copied():
-    """The sources of every `COPY` that is not a dependency file or a build-stage copy."""
+def copy_sources():
+    """The sources of every `COPY` in the Dockerfile that is not a build-stage copy."""
     sources = []
     for line in re.findall(r"^COPY\s+(.+)$", DOCKERFILE, flags=re.MULTILINE):
         if line.startswith("--from"):
             continue
         *names, _destination = line.split()
-        sources.extend(
-            name for name in names if name not in ("pyproject.toml", "poetry.lock")
-        )
+        sources.extend(names)
     return sources
 
 
-def imported_modules():
-    """Local modules imported (transitively) by resolve.py."""
-    seen, todo = set(), ["resolve"]
-    while todo:
-        name = todo.pop()
-        if name in seen:
-            continue
-        seen.add(name)
-        text = (ROOT / f"{name}.py").read_text()
-        todo.extend(
-            module
-            for module in re.findall(r"^\s*(?:import|from)\s+(\w+)", text, re.MULTILINE)
-            if module in LOCAL_MODULES
-        )
-    return seen
+def test_entrypoint_is_the_installed_console_script():
+    script = re.search(r"^ai-dial-catalog-resolver = ", PYPROJECT, flags=re.MULTILINE)
+    assert script, "pyproject.toml must declare the console script"
+    assert 'ENTRYPOINT ["ai-dial-catalog-resolver"]' in DOCKERFILE
 
 
-def test_every_imported_module_is_copied():
-    sources = copied()
-    missing = [m for m in sorted(imported_modules()) if f"{m}.py" not in sources]
-    assert not missing, f"Dockerfile COPY is missing {missing}"
+def test_the_package_is_built_and_installed_in_the_image():
+    assert "poetry build" in DOCKERFILE
+    assert "dist/*.whl" in DOCKERFILE
 
 
-def test_no_module_is_copied_that_does_not_exist():
-    for source in copied():
+def test_every_copied_path_exists():
+    for source in copy_sources():
         assert (ROOT / source.rstrip("/")).exists(), source
 
 
-def test_every_schema_file_is_copied():
-    assert "schemas/" in copied()
-    assert sorted(path.name for path in (ROOT / "schemas").glob("*.json"))
+def test_sources_come_from_the_package_only():
+    sources = copy_sources()
+    assert "src/" in sources
+    assert not [s for s in sources if s.endswith(".py")], "flat modules are gone"
 
 
 def test_dev_only_directories_stay_out_of_the_image():
     ignored = (ROOT / ".dockerignore").read_text().split()
     assert {"overlay/", "tools/"} <= set(ignored)
+    # poetry build needs the readme, so it must not be ignored
+    assert "README.md" not in ignored
+
+
+def test_license_files_are_available_to_the_build():
+    ignored = (ROOT / ".dockerignore").read_text().split()
+    assert "LICENSE" not in ignored
+    assert any("LICENSE" in source for source in copy_sources())

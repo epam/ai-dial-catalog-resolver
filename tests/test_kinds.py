@@ -1,13 +1,8 @@
 """The kind registry: lookups, per-kind defaults and the Role hooks."""
 
-import pathlib
-import sys
-
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
-import kinds
+from ai_dial_catalog_resolver import kinds
 
 
 def test_lookup_by_kind_and_by_section():

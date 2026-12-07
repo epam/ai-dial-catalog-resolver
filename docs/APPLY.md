@@ -17,8 +17,8 @@ apply:
 
 ```bash
 export CORE_API_KEY=...
-resolve.py --config dev.yaml --apply --dry-run   # print the plan, send nothing
-resolve.py --config dev.yaml --apply
+ai-dial-catalog-resolver --config dev.yaml --apply --dry-run   # print the plan, send nothing
+ai-dial-catalog-resolver --config dev.yaml --apply
 ```
 
 - **Authentication.** Set exactly one of `apiKey` (sent as `Api-Key`) and

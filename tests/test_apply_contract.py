@@ -13,7 +13,6 @@ import json
 import os
 import pathlib
 import re
-import sys
 import urllib.error
 import urllib.request
 import warnings
@@ -21,10 +20,7 @@ import warnings
 import pytest
 from ruamel.yaml import YAML
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
-import apply
-import kinds
+from ai_dial_catalog_resolver import apply, kinds
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tests/.cache"

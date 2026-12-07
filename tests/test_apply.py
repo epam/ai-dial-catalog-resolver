@@ -7,21 +7,14 @@ opt-in test against the real thing.
 
 import dataclasses
 import json
-import pathlib
 import socket
-import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-
 from test_pipeline import resolve as run_resolver
 
-import apply
-import kinds
-import resolve
+from ai_dial_catalog_resolver import apply, kinds, resolve
 
 KEY = "s3cret-api-key"
 TOKEN = "eyJ.s3cret.token"

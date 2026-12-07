@@ -19,7 +19,7 @@ if git remote get-url origin 2>/dev/null | grep -q '^git@github.com:'; then
   git remote set-url origin https://github.com/epam/ai-dial-catalog-resolver.git
 fi
 
-poetry install --no-root
+poetry install
 
 # Local DIAL Core (compose service `core`): demo key and URL for Terraform runs.
 [ -e dial-core/.env ] || cp dial-core/.env.example dial-core/.env
