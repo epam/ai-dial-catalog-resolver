@@ -72,10 +72,6 @@ A Role's `spec` SHALL contain only `limits`, `costLimit` and `share`. Values und
 - **WHEN** `resources/keys.yaml` defines a Key `ci` with `metadata: {path: ci}` and `spec: {key: "${var.ci_key}", project: ci, roles: [user]}` and the format is `tf`
 - **THEN** `key.ci.tf` has `resource "aidial_key" "ci"` with `bucket = "platform"`, `path = "ci"`, `key = "${var.ci_key}"`, `project = "ci"`, `roles = ["user"]` and no `name`
 
-#### Scenario: Key name setting rejected
-- **WHEN** the config sets `resources.keys.terraform.name`
-- **THEN** the run fails saying the `terraform` block was removed
-
 #### Scenario: Secret from the environment
 - **WHEN** a Key has `spec.key: "@{env.CI_KEY}"` and `CI_KEY` is set
 - **THEN** the written output contains the variable's value, like any other environment reference
@@ -120,10 +116,6 @@ The resolver SHALL support `Application` (section `applications`, resource `aidi
 #### Scenario: Plain formats unchanged
 - **WHEN** the same Application is written as `json`
 - **THEN** the file is the `spec` as authored
-
-#### Scenario: Terraform settings rejected
-- **WHEN** the config sets `resources.interceptors.terraform`
-- **THEN** the run fails saying the `terraform` block was removed
 
 ### Requirement: Alias kind
 `kind: Alias` SHALL use the config section `aliases`, the Terraform resource `aidial_alias` and Core's `aliases` collection. It SHALL NOT be selected unless the config says so. Its `spec` is kept as given and uses Core's shape: `presentAs` and `target: {path}`. In `tf` and `tf.json`, `presentAs` SHALL be written as `present_as` and `target.path` as `target_path`; a `target` holding any other key SHALL be an error naming the document. The provider computes `name`, so a `name` in the `spec` SHALL NOT be written.

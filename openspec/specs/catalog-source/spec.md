@@ -7,11 +7,7 @@ Lets a consumer config describe where the models catalog lives, as a local direc
 ## Requirements
 
 ### Requirement: Catalog configuration section
-The resolver SHALL read the catalog settings from the `catalog` section of the config (`location`, `ref`, `path`, `source`, `tokenEnv`), and SHALL fail if the config still contains a `base` section or sets `catalog.schema`.
-
-#### Scenario: Legacy section
-- **WHEN** the config has a `base` section
-- **THEN** the resolver fails with an error stating that `base` was renamed to `catalog` and `base.repo` to `catalog.location`, and does not read it
+The resolver SHALL read the catalog settings from the `catalog` section of the config (`location`, `ref`, `path`, `source`, `tokenEnv`).
 
 #### Scenario: Defaults
 - **WHEN** the config has no `catalog` section
@@ -20,10 +16,6 @@ The resolver SHALL read the catalog settings from the `catalog` section of the c
 #### Scenario: Consumer overrides the default
 - **WHEN** the config sets `catalog.location` to `../models-catalog`
 - **THEN** that local directory is used and no network access occurs
-
-#### Scenario: Removed schema setting
-- **WHEN** the config sets `catalog.schema`
-- **THEN** the resolver fails with an error stating that the setting was removed because it was never read
 
 ### Requirement: Environment references in catalog settings
 The resolver SHALL expand `@{env.NAME}` references in `catalog.location`, `catalog.ref` and `catalog.path` before using them, with the same syntax, escaping and errors as value references, and SHALL NOT expand them in other catalog settings.

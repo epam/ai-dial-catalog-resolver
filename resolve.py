@@ -195,23 +195,8 @@ def setting(config, *path):
     return getpath(DEFAULTS, path) if value is None or value is False else value
 
 
-# Placeholders that path settings used before they took "@{}" references.
-# The lookbehind keeps "@{name}" (the new spelling) from matching "{name}".
-_LEGACY_PLACEHOLDER = re.compile(r"(?<!@)\{(env|name|spec\.overrideName|bucket|path)\}")
-
-
 def expand_setting(text, setting, context=None):
-    """Expand "@{}" references in one config setting; fail on a legacy "{env}".
-
-    A leftover "{env}" would otherwise become a directory or bucket literally
-    named that, so unlike model data it is an error rather than a pass-through.
-    """
-    legacy = _LEGACY_PLACEHOLDER.search(text)
-    if legacy:
-        raise ResolveError(
-            f"{setting}: '{legacy.group(0)}' is no longer supported -- use "
-            "a literal environment name or @{env.NAME}"
-        )
+    """Expand "@{}" references in one config setting."""
     return tostring(expand_references(text, setting, context))
 
 
@@ -376,10 +361,9 @@ def _tokenize_references(text, where):
 def expand_references(document, referenced_by, context=None):
     """Expand "@{env.NAME}" and "@{path}" in every string value of a document.
 
-    "env.NAME" reads the process environment and fails when unset. Any
-    "run.*" fails ("run.env" was removed with multi-environment configs), and
-    is never looked up in the document, so a field called `run` cannot be
-    reached through it. Any other body is a dotted
+    "env.NAME" reads the process environment and fails when unset and is never
+    looked up in the document, so a field called `env` cannot be reached through
+    it. Any other body is a dotted
     path into this same document, resolved against its final merged form (or
     against `context`, when a setting rather than a document is expanded):
     references may chain, must end in a scalar, and cycles or missing targets
@@ -436,17 +420,10 @@ def expand_references(document, referenced_by, context=None):
             )
         return os.environ[name]
 
-    def run(body):
-        raise ResolveError(
-            f"{referenced_by}: '@{{{body}}}' is no longer supported -- "
-            "@{run.env} was removed; write the environment name literally "
-            "or use @{env.NAME}"
-        )
-
     def kind(body):
         if body.startswith("env."):
             return environment_variable
-        return run if body.startswith("run.") else field
+        return field
 
     def expand(text):
         parts = _tokenize_references(text, referenced_by)
@@ -582,84 +559,6 @@ def load_documents(directory):
 SECTION_KEYS = ("include", "exclude", "groups")
 
 
-def _placement_moved(where):
-    return (
-        f"'{where}' was replaced by 'metadata.{where.rsplit('.', 1)[1]}' in the "
-        "resource documents and group fragments: placement belongs to each "
-        "resource, so set it there (a group with "
-        '`metadata: {path: "@{name}"}` covers a whole kind)'
-    )
-
-
-def _terraform_removed(where):
-    if where.startswith("resources."):
-        left = ""
-    else:
-        left = (
-            "; 'terraform.schema' and 'terraform.linkReferences' are the only "
-            "settings left in 'terraform'"
-        )
-    return (
-        f"'{where}' was removed: the Terraform resource type is fixed per kind and "
-        "the provider computes `name` (DIAL Core derives it from the path), so "
-        f"there is nothing to set per kind{left}"
-    )
-
-
-# Settings an earlier release read, each with what to do instead. Rejecting
-# them (rather than ignoring them) is what keeps a stale config from silently
-# resolving the wrong thing.
-REMOVED_SETTINGS = (
-    (("include",), "'include' moved to 'resources.models.include'"),
-    (("exclude",), "'exclude' moved to 'resources.models.exclude'"),
-    (("groups",), "'groups' moved to 'resources.models.groups'"),
-    (
-        ("env",),
-        (
-            "'env.path' was replaced by 'resourcesPath' (a directory, or a list "
-            "of directories applied in order, holding overrides and roles together)"
-        ),
-    ),
-    *(
-        (("terraform", key), _terraform_removed(f"terraform.{key}"))
-        for key in ("resourceType", "name")
-    ),
-    *(
-        (("terraform", key), _placement_moved(f"terraform.{key}"))
-        for key in ("bucket", "path")
-    ),
-    *(
-        (
-            ("resources", kind.section, "terraform", key),
-            _placement_moved(f"resources.{kind.section}.terraform.{key}"),
-        )
-        for kind in kinds.KINDS
-        for key in ("bucket", "path")
-    ),
-    *(
-        (
-            ("resources", kind.section, "terraform"),
-            _terraform_removed(f"resources.{kind.section}.terraform"),
-        )
-        for kind in kinds.KINDS
-    ),
-    (
-        ("catalog", "schema"),
-        "'catalog.schema' was removed because it was never read",
-    ),
-    (("roles", "schema"), "'roles.schema' was removed because it was never read"),
-)
-
-
-def _has_path(config, path):
-    current = config
-    for key in path:
-        if not isinstance(current, dict) or key not in current:
-            return False
-        current = current[key]
-    return True
-
-
 def link_references(config):
     """`terraform.linkReferences`: True unless the config sets it to false."""
     block = config.get("terraform")
@@ -671,12 +570,6 @@ def link_references(config):
             f"terraform.linkReferences must be true or false, not {value!r}"
         )
     return value
-
-
-def reject_removed_settings(config):
-    for path, message in REMOVED_SETTINGS:
-        if _has_path(config, path):
-            raise ResolveError(message)
 
 
 def resource_sections(config):
@@ -823,16 +716,6 @@ def load_group_rules(settings, kind, groups_path, violations=None):
             raise ResolveError(f"group file not found: {fragment_path}")
         rules.append((rule, load_group_fragment(fragment_path, group_name, violations)))
     return rules
-
-
-def reject_endpoint_template(settings, where):
-    """`endpointTemplate` was removed; a silent ignore would drop endpoints."""
-    if "endpointTemplate" in settings:
-        raise ResolveError(
-            f"{where}: 'endpointTemplate' is no longer supported -- set "
-            "spec.endpoint in a group fragment, using @{spec.overrideName} "
-            "where {spec.overrideName} was used"
-        )
 
 
 # ---------------------------------------------------------------------------
@@ -1264,7 +1147,6 @@ def build_parser():
         metavar="PATH",
         help=f"config file, relative to the current directory (default: {DEFAULT_CONFIG})",
     )
-    parser.add_argument("-e", "--env", help=argparse.SUPPRESS)
     parser.add_argument(
         "-f",
         "--format",
@@ -1275,7 +1157,6 @@ def build_parser():
         "resource, using `resources.<section>.terraform` in the config where "
         "it overrides the defaults",
     )
-    parser.add_argument("--all", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
         "--validate",
         action="store_true",
@@ -1472,14 +1353,6 @@ def run(args):
         sys.stdout.write(schemas.dumps(args.print_schema))
         return
 
-    if args.env or args.all:
-        flag = "--all" if args.all else "--env"
-        raise ResolveError(
-            f"{flag} was removed -- a config describes one environment; "
-            "pass that environment's config with --config"
-            + (", once per config file" if args.all else "")
-        )
-
     config_path = pathlib.Path(args.config or DEFAULT_CONFIG)
     if not config_path.is_file():
         if args.config is None:
@@ -1494,20 +1367,6 @@ def run(args):
 
     check_pinned_version(config)
 
-    if "environments" in config:
-        raise ResolveError(
-            "'environments' was removed -- a config describes one environment; "
-            "split each environment into its own config file and run the "
-            "resolver once per file"
-        )
-
-    if "base" in config:
-        raise ResolveError(
-            "config section 'base' was renamed to 'catalog', and its 'repo' key "
-            "to 'location'; update the config (see README)"
-        )
-
-    reject_removed_settings(config)
     link_references(config)
     fmt = output_format(config, args)
     apply_config = apply_settings(config, args)
@@ -1568,8 +1427,6 @@ def resolve_all(
     groups_path = project_root / setting(config, "groupsPath")
     if not groups_path.is_dir():
         raise ResolveError(f"groups directory not found: {groups_path}")
-
-    reject_endpoint_template(config, "config")
 
     schema = load_terraform_schema(config, project_root, fmt)
     ctx = (

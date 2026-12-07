@@ -1,36 +1,9 @@
 # run-configuration Specification
 
 ## Purpose
-Defines the one-environment-per-config model: what a config file may set, the project root, the removed multi-environment settings and flags, and the per-kind `resources` sections.
+Defines the one-environment-per-config model: what a config file may set, the project root, and the per-kind `resources` sections.
 
 ## Requirements
-
-### Requirement: Removed settings rejected
-The resolver SHALL fail before writing output when the config sets a removed setting, naming the setting and its replacement. Top-level `include`, `exclude` and `groups` move to `resources.models`, `env.path` to `resourcesPath`, and `terraform.bucket`/`path`, and `resources.<section>.terraform.bucket`/`path`, move to `metadata.bucket` and `metadata.path` of the documents. `terraform.resourceType`/`name` and every `resources.<section>.terraform` block (even an empty one) are removed: the resource type is fixed per kind and the provider computes `name`. `roles.schema` was never read and has no replacement.
-
-#### Scenario: Top-level include
-- **WHEN** the config has a top-level `include`
-- **THEN** the run fails saying it moved to `resources.models.include`
-
-#### Scenario: Environment override path
-- **WHEN** the config sets `env.path`
-- **THEN** the run fails saying it was replaced by `resourcesPath`
-
-#### Scenario: Shared Terraform settings
-- **WHEN** the config sets `terraform.resourceType` or `terraform.name`
-- **THEN** the run fails saying the setting was removed, and naming `terraform.schema` and `terraform.linkReferences` as the only settings left in `terraform`
-
-#### Scenario: Terraform block of a section
-- **WHEN** the config sets `resources.models.terraform`, even as an empty mapping
-- **THEN** the run fails saying the block was removed, that the resource type is fixed per kind and that `name` is computed by the provider
-
-#### Scenario: Placement settings
-- **WHEN** the config sets `resources.models.terraform.bucket`, `resources.roles.terraform.path` or the top-level `terraform.bucket`
-- **THEN** the run fails saying the setting was replaced by `metadata.bucket` / `metadata.path` in the resource documents and group fragments
-
-#### Scenario: Unused role schema
-- **WHEN** the config sets `roles.schema`
-- **THEN** the run fails saying the setting was removed because it was never read
 
 ### Requirement: Command-line interface
 The resolver SHALL accept `-c/--config PATH`, `-f/--format FORMAT`, `--validate`, `--print-schema KIND`, `--apply`, `--dry-run` and `--version`. `--config` SHALL be relative to the current directory and SHALL default to `config.yaml`. `--print-schema` and `--version` SHALL need no config file. `--dry-run` SHALL be accepted only with apply enabled.
@@ -76,21 +49,6 @@ A config SHALL describe exactly one environment, with every setting at the confi
 #### Scenario: Two environments in one repo
 - **WHEN** a repo holds `dev.yaml` and `prod.yaml` with different `output.path` settings
 - **THEN** running the resolver with each config writes each environment's output to its own directory
-
-#### Scenario: Environments section rejected
-- **WHEN** a config has an `environments` key
-- **THEN** the run fails before writing output, with an error saying environments were removed and each one should become its own config file
-
-### Requirement: Environment flags removed
-The resolver SHALL fail with an error naming the replacement when `-e`, `--env` or `--all` is passed.
-
-#### Scenario: Env flag
-- **WHEN** the resolver is run with `--env dev`
-- **THEN** the run fails with an error saying `--env` was removed and to pass that environment's config with `--config`
-
-#### Scenario: All flag
-- **WHEN** the resolver is run with `--all`
-- **THEN** the run fails with an error saying `--all` was removed and to run once per config file
 
 ### Requirement: Link references setting
 The config MAY set `terraform.linkReferences` to `true` or `false`, and it SHALL default to `true`. Any other value SHALL fail the run before writing output, naming the setting.

@@ -126,12 +126,7 @@ Terraform settings of each kind fall back to that kind's entry in
 | Terraform | `terraform.schema`, `terraform.linkReferences` | The only global Terraform settings; used by `tf` / `tf.json` only |
 | Apply | `apply.enabled`, `url`, `apiKey` or `bearerToken`, `timeout`, `insecure` | Off by default; exactly one credential, as an `@{env.NAME}` reference only. See section 4.11 |
 
-A config describes exactly one environment, with every key at its root. An
-`environments` map is an error, as is a legacy `base:` section, and so is every
-setting an earlier release read (`REMOVED_SETTINGS`: top-level `include` /
-`exclude` / `groups`, `env`, `terraform.resourceType` / `name` / `bucket` /
-`path`, every `resources.<section>.terraform` block even when empty,
-`catalog.schema`, `roles.schema`), each with a message naming its replacement.
+A config describes exactly one environment, with every key at its root.
 
 ### 3.3 Outputs
 
@@ -158,7 +153,7 @@ is written.
 
 ```mermaid
 flowchart TD
-    A["Parse CLI<br/>build_parser, main"] --> B["Load config<br/>run: yamlcore.load, check_pinned_version,<br/>reject legacy and removed settings"]
+    A["Parse CLI<br/>build_parser, main"] --> B["Load config<br/>run: yamlcore.load, check_pinned_version,"]
     B --> C["Open catalog once per run<br/>expand_catalog_setting, catalog_source.open_catalog"]
     C --> D["Global checks<br/>resolve_all: dirs exist,<br/>load_terraform_schema"]
     D --> G["Scan catalog and resource directories<br/>load_documents: envelope check, index by (kind, name)"]
@@ -183,16 +178,13 @@ as `Error: ...` with exit code 1.
 `_ensure_dependencies` runs at import time: if `ruamel.yaml` is missing it
 re-executes the script under the repo's `.venv`, or prints the setup commands.
 `build_parser` defines `-c/--config` (default `config.yaml`), `-f/--format` and
-`--version`. `-e/--env` and `--all` stay in the parser as hidden flags whose only
-job is to make `run` fail with a message naming `--config`.
+`--version`.
 
 ### 4.2 Config load and version pin
 
 `run` loads the config with `yamlcore.load`, takes the config file's directory as
-the project root, rejects an `environments` key, and calls
-`check_pinned_version`, which refuses to run if `resolver.ref` is set and does
-not equal `__version__` (a leading `v` is ignored). A `base:` section is
-rejected with a message naming its replacement.
+the project root, and calls `check_pinned_version`, which refuses to run if
+`resolver.ref` is set and does not equal `__version__` (a leading `v` is ignored).
 
 ### 4.3 Catalog acquisition
 
@@ -219,8 +211,8 @@ Specified in [catalog-source](../openspec/specs/catalog-source/spec.md).
 
 ### 4.4 Global checks
 
-`resolve_all` checks that the catalog and groups directories exist, rejects
-`endpointTemplate`, and loads the provider schema once
+`resolve_all` checks that the catalog and groups directories exist, and
+loads the provider schema once
 (`load_terraform_schema`, only for `tf` and `tf.json`). The immutable run
 context is passed to `resolve_environment`.
 
@@ -264,8 +256,7 @@ to the rule name and no unknown top-level fields; only `labels`, `metadata` and
 
 `expand_references` runs on the final merged document, just before writing. It
 resolves `@{env.NAME}`, `@{<dotted.path>}` within the same document, and the
-`@@{` escape. Any `@{run.*}` is an error (`@{run.env}` was removed with
-multi-environment configs). Secrets have no stage of their own: they are
+`@@{` escape. Secrets have no stage of their own: they are
 `@{env.NAME}` values. Section 6.2 covers the rules.
 
 Specified in [value-references](../openspec/specs/value-references/spec.md).
@@ -512,18 +503,13 @@ only, the catalog settings). Key properties:
 - **Foreign placeholders pass through**: `${...}`, `%{...}` and `{{...}}` are
   left alone for Terraform, Helm or shell. Keeping a secret out of resolved
   files means leaving a `${var.x}` Terraform reference in the source.
-- **Legacy placeholders** (`{env}`, `{name}`, `{spec.overrideName}`, ...) are
-  errors in config settings, where they would silently become literal paths or
-  bucket names, and pass through in model data.
-- **`run.` is reserved**: every `@{run.<name>}` fails with an error naming the
-  replacement, so a removed reference never falls through to a document field
-  called `run`.
+- **Single-brace placeholders** (`{env}`, `{name}`, ...) are not templating and
+  pass through unchanged everywhere.
 
 ### 6.3 Error handling: fail loudly
 
 Unsupported selectors, unknown model types, unset `@{env.NAME}`, unusable
-provider schemas, unknown group fields, removed settings (`base`,
-`endpointTemplate`, `environments`, `--env`, `--all`) and mismatched identities are all hard errors that name the
+provider schemas, unknown group fields and mismatched identities are all hard errors that name the
 file and field. Three exception types (`ResolveError`, `CatalogError`,
 `TerraformError`) cover user-facing failures, and `main` turns them into one
 `Error:` line and exit code 1. Warnings are used only where the outcome deploys
@@ -605,9 +591,7 @@ config with no `catalog` section works for the main deployment.
 
 A silent pass-through in a config generator produces a deploy that looks valid
 and is wrong: a missing endpoint, a literal `{env}` bucket name, an empty
-secret. Every removed or unsupported construct therefore gets an explicit error
-that names its replacement, including removals that could have been silently
-ignored.
+secret. Every unsupported construct therefore gets an explicit error.
 
 ### 7.4 HTTPS-only catalog fetching in pure Python
 
@@ -655,11 +639,8 @@ stays the way to deploy anything real.
 
 A config file describes exactly one environment, with every key at its root, and
 the project root is the config's directory. Several environments mean several
-config files and several runs. The 0.1 multi-environment constructs
-(`environments`, `--env`, `--all`, `@{run.*}`, `env.path`) are listed in
-`REMOVED_SETTINGS` and fail with a message naming the replacement, rather than
-being ignored. This removed the per-environment merging and the run-environment
-reference, and made the output of one run independent of the others.
+config files and several runs. There is no per-environment merging or run-environment reference,
+so the output of one run is independent of the others.
 
 ### 7.10 One registry-driven pipeline for every kind
 
@@ -674,8 +655,8 @@ a kind the provider has no resource for would be json/yaml only.
 Each resolved resource is one file, `<kind>.<name>.<fmt>`, directly in
 `output.path`, so models, roles and the other kinds share one directory and
 cannot collide. Pruning, when enabled, deletes only files the previous run's
-manifest lists and this run did not write, which is why 0.1 output
-(`<model>.json`, `roles/`) is not removed automatically and must be deleted once
+manifest lists and this run did not write, which is why stale files from
+before pruning was enabled are not removed automatically and must be deleted once
 by hand.
 
 ## 8. Distribution and release

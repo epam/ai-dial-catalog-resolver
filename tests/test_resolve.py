@@ -226,21 +226,6 @@ def expand(document):
     return resolve.expand_references(document, "doc")
 
 
-@pytest.mark.parametrize(
-    "text", ["@{run.env}", "@{run.nope}", "@{run.}", "x-@{run.env}-y"]
-)
-def test_run_references_fail(text):
-    with pytest.raises(resolve.ResolveError) as error:
-        resolve.expand_references({"k": text}, "doc")
-    assert "doc" in str(error.value) and "@{env.NAME}" in str(error.value)
-
-
-def test_run_reference_is_not_read_from_the_document():
-    document = {"run": {"env": "from-document"}, "k": "@{run.env}"}
-    with pytest.raises(resolve.ResolveError, match="no longer supported"):
-        resolve.expand_references(document, "doc")
-
-
 def test_setting_expands_process_variables(monkeypatch):
     monkeypatch.setenv("OUT_ROOT", "build")
     text = "@{env.OUT_ROOT}/dev/"
@@ -250,20 +235,6 @@ def test_setting_expands_process_variables(monkeypatch):
 def test_setting_rejects_run_references():
     with pytest.raises(resolve.ResolveError, match="output.path"):
         resolve.expand_setting("resolved/@{run.env}/", "output.path")
-
-
-@pytest.mark.parametrize(
-    "text,replacement",
-    [
-        ("resolved/{env}/", "a literal environment name or @{env.NAME}"),
-        ("{name}", "a literal environment name or @{env.NAME}"),
-        ("x-{spec.overrideName}", "a literal environment name or @{env.NAME}"),
-    ],
-)
-def test_setting_rejects_legacy_placeholders(text, replacement):
-    with pytest.raises(resolve.ResolveError) as error:
-        resolve.expand_setting(text, "output.path")
-    assert "output.path" in str(error.value) and replacement in str(error.value)
 
 
 def test_setting_accepts_the_new_spelling_of_a_legacy_placeholder(monkeypatch):

@@ -148,13 +148,6 @@ def _endpoint_with_run_env(consumer):
     )
 
 
-def test_run_env_in_a_document_is_rejected(tmp_path):
-    result, _ = resolve(tmp_path, mutate=_endpoint_with_run_env)
-    assert result.returncode == 1
-    assert "@{run.env}" in result.stderr and "dial.alpha.chat" in result.stderr
-    assert "@{env.NAME}" in result.stderr
-
-
 def test_run_reference_is_rejected_even_when_a_document_has_a_run_field(tmp_path):
     def mutate(consumer):
         _endpoint_with_run_env(consumer)
@@ -211,14 +204,6 @@ def test_unset_variable_in_a_path_names_the_setting(tmp_path):
     assert "$NO_SUCH_ROOT" in result.stderr and "output.path" in result.stderr
 
 
-def test_legacy_env_placeholder_in_a_path_is_rejected(tmp_path):
-    paths = PATHS.replace("resolved/dev/", "resolved/{env}/")
-    result, _ = resolve(tmp_path, mutate=_set_paths(paths))
-    assert result.returncode == 1
-    assert "output.path" in result.stderr and "@{env.NAME}" in result.stderr
-    assert not (tmp_path / "fix/consumer/resolved/{env}").exists()
-
-
 def test_former_endpoint_placeholders_pass_through(tmp_path):
     def mutate(consumer):
         group = consumer / "groups/dial-endpoint.yaml"
@@ -236,17 +221,6 @@ def test_former_endpoint_placeholders_pass_through(tmp_path):
         read(out, "model.dial.alpha.chat.json")["endpoint"]
         == "http://dial.dial-{env}.svc/deployments/{spec.overrideName}/chat"
     )
-
-
-def test_endpoint_template_key_is_rejected(tmp_path):
-    def mutate(consumer):
-        config = consumer / "config.yaml"
-        config.write_text(config.read_text() + 'endpointTemplate: "https://x"\n')
-
-    result, _ = resolve(tmp_path, mutate=mutate)
-    assert result.returncode == 1
-    assert "'endpointTemplate' is no longer supported" in result.stderr
-    assert "group fragment" in result.stderr
 
 
 def test_secret_is_injected(resolved):
@@ -480,35 +454,6 @@ def test_paths_resolve_beside_the_config_file_from_another_directory(tmp_path):
     assert result.returncode == 0, result.stderr
     assert (consumer / "resolved/dev/model.alpha.chat.json").is_file()
     assert not any(elsewhere.iterdir())
-
-
-@pytest.mark.parametrize("flag", [["--env", "dev"], ["-e", "dev"]])
-def test_env_flag_is_removed(tmp_path, flag):
-    result, out = resolve(tmp_path, *flag)
-    assert result.returncode == 1
-    assert "--env was removed" in result.stderr and "--config" in result.stderr
-    assert not out.exists()
-
-
-def test_all_flag_is_removed(tmp_path):
-    result, out = resolve(tmp_path, "--all")
-    assert result.returncode == 1
-    assert (
-        "--all was removed" in result.stderr and "once per config file" in result.stderr
-    )
-    assert not out.exists()
-
-
-def test_environments_section_is_rejected(tmp_path):
-    def mutate(consumer):
-        path = consumer / "config.yaml"
-        path.write_text(path.read_text() + "environments:\n  dev: {}\n")
-
-    result, out = resolve(tmp_path, mutate=mutate)
-    assert result.returncode == 1
-    assert "'environments' was removed" in result.stderr
-    assert "own config file" in result.stderr
-    assert not out.exists()
 
 
 def test_two_configs_resolve_two_environments(tmp_path):
