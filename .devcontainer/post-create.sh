@@ -13,6 +13,11 @@ else
 fi
 git remote get-url github >/dev/null 2>&1 \
   || git remote add github https://github.com/epam/ai-dial-catalog-resolver.git
+# The image has no ssh client, so an SSH `origin` makes `git pull` (and VS Code's Pull) fail.
+# Point it at HTTPS, which the credential helper above covers.
+if git remote get-url origin 2>/dev/null | grep -q '^git@github.com:'; then
+  git remote set-url origin https://github.com/epam/ai-dial-catalog-resolver.git
+fi
 
 poetry install --no-root
 
