@@ -1,0 +1,24 @@
+# Consumer fixture for the CI job that applies to a throwaway Core with a
+# GitHub Actions OIDC token (see .github/workflows/core-integration.yml and dial-core/ci/). Fixed names, because
+# the Core is fresh for every job. Not used by the unit tests.
+catalog:
+  location: ../catalog
+
+groupsPath: groups/
+resourcesPath: resources/
+output:
+  path: resolved/
+  format: json
+
+apply:
+  enabled: true
+  url: "@{env.CORE_URL}"
+  bearerToken: "@{env.DIAL_ID_TOKEN}"
+
+resources:
+  models:
+    include:
+      names:
+        - dial.alpha.chat
+    groups:
+      - name: placement

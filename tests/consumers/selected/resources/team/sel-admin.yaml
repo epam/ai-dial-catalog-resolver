@@ -1,0 +1,12 @@
+kind: Role
+apiVersion: catalog.dialx.ai/v1alpha1
+name: sel-admin
+metadata:
+  path: sel-admin
+spec:
+  limits:
+    beta.chat:
+      minute: 1000
+  costLimit:
+    day: 50
+    month: 500

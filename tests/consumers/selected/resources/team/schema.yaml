@@ -1,0 +1,13 @@
+kind: CatalogSchema
+apiVersion: catalog.dialx.ai/v1alpha1
+name: sel-basic
+metadata:
+  path: sel-basic
+spec:
+  $id: https://schemas.example.com/sel-basic
+  type: object
+  properties:
+    maxTokens:
+      type: integer
+    displayName:
+      type: string

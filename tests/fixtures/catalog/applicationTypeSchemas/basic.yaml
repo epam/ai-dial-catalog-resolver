@@ -1,0 +1,13 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: ApplicationTypeSchema
+name: basic
+metadata:
+  path: basic
+spec:
+  $id: https://schemas.example.com/application/basic
+  $schema: https://dial.epam.com/application_type_schemas/schema#
+  dial:applicationTypeEditorUrl: https://apps.example.com/editor
+  type: object
+  properties:
+    maxTokens:
+      type: integer

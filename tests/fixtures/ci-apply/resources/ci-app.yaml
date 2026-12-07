@@ -1,0 +1,21 @@
+kind: Application
+apiVersion: catalog.dialx.ai/v1alpha1
+name: ci-app
+metadata:
+  bucket: platform
+  path: ci-app
+labels:
+  backendUrl: http://ci-app.invalid
+spec:
+  endpoint: "@{labels.backendUrl}/openai/deployments/ci-app/chat/completions"
+  displayName: CI app
+  description: Application applied by the CI job, with features and attachment types.
+  forwardAuthToken: false
+  features:
+    rateEndpoint: "@{labels.backendUrl}/openai/deployments/ci-app/rate"
+    systemPromptSupported: true
+    toolsSupported: false
+    allowResume: true
+  inputAttachmentTypes:
+    - "*/*"
+  maxRetryAttempts: 1

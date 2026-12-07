@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+dial-core/.env
+dial-core/core-data/*
+dial-core/core-logs/*
+!dial-core/core-data/.gitkeep
+!dial-core/core-logs/.gitkeep
+tests/.cache/
+tests/consumers/*/resolved/
+.ruff_cache/
+dial-core/ci/rendered/
+tests/fixtures/ci-apply/resolved/
+coverage.xml
+.coverage

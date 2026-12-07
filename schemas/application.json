@@ -1,0 +1,1854 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DIAL Application document",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "metadata"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "catalog.dialx.ai/v1alpha1"
+    },
+    "kind": {
+      "const": "Application"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "bucket",
+        "path"
+      ],
+      "properties": {
+        "bucket": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "properties": {
+        "application_properties": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MapStringObject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "application_type_schema_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "author": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "defaults": {
+          "type": "object"
+        },
+        "dependencies": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "descriptionKeywords": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "displayName": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocalizedValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "displayVersion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "editor_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "features": {
+          "type": "object"
+        },
+        "forwardAuthToken": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "function": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApplicationFunction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "iconUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputAttachmentTypes": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "interceptors": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "invalid": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxInputAttachments": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxRetryAttempts": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mcp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApplicationMcp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "responsesDefaults": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MapStringObject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "responsesEndpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "routes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LinkedHashMapStringRoute"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "userRoles": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "viewer_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "external_services": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MapStringExternalService"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "interfaces": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MapStringDeploymentInterface"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intro": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocalizedValue"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allow_user_external_services": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "app_identity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catalogProperties": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MapStringObject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catalogSchemaId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overrideName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "defaultHeaders": {
+          "type": "object"
+        },
+        "baseUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "externalServices": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ExternalServiceCamel"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowUserExternalServices": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ApplicationFunction": {
+      "type": "object",
+      "properties": {
+        "author_bucket": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "env": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MapStringString"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mapping": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FunctionMapping"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runtime": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_folder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FunctionStatus"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_folder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ApplicationMcp": {
+      "type": "object",
+      "properties": {
+        "allowedTools": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "configDelivery": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApplicationMcpConfigDelivery"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "forwardPerRequestKey": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transport": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ToolSetTransport"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mcpApps": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/McpMcpApps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ApplicationMcpConfigDelivery": {
+      "type": "string",
+      "enum": [
+        "HEADER",
+        "META"
+      ]
+    },
+    "AuthenticationType": {
+      "type": "string",
+      "enum": [
+        "OAUTH",
+        "API_KEY",
+        "NONE",
+        "DIAL_NATIVE"
+      ]
+    },
+    "DeploymentInterface": {
+      "type": "object",
+      "properties": {
+        "base_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "defaultHeaders": {
+          "type": "object"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InterfaceMode"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "translator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TranslatorRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "defaults": {
+          "type": "object"
+        },
+        "features": {
+          "type": "object"
+        },
+        "overridePaths": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MapStringString"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ExternalService": {
+      "type": "object",
+      "properties": {
+        "auth_settings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResourceAuthSettings"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "display_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ExternalServiceAuthSettingsCamel": {
+      "type": "object",
+      "properties": {
+        "authenticationType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "OAUTH",
+                "API_KEY",
+                "NONE",
+                "DIAL_NATIVE"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "apiKeyHeader": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authorizationEndpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tokenEndpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clientId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clientSecret": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "codeVerifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scopesSupported": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "discoveryUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ExternalServiceCamel": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authSettings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExternalServiceAuthSettingsCamel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "FunctionMapping": {
+      "type": "object",
+      "properties": {
+        "chat_completion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "configuration": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tokenize": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "truncate_prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "FunctionStatus": {
+      "type": "string",
+      "enum": [
+        "DEPLOYING",
+        "UNDEPLOYING",
+        "DEPLOYED",
+        "UNDEPLOYED",
+        "FAILED"
+      ]
+    },
+    "InterfaceMode": {
+      "type": "string",
+      "enum": [
+        "passthrough",
+        "translator"
+      ]
+    },
+    "InterfaceType": {
+      "type": "string",
+      "enum": [
+        "openaiChatCompletions",
+        "openaiEmbeddings",
+        "openaiResponses",
+        "anthropicMessages"
+      ]
+    },
+    "LinkedHashMapStringRoute": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Route"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "LocalizedValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/MapStringString"
+        }
+      ]
+    },
+    "MapStringDeploymentInterface": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/DeploymentInterface"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "MapStringExternalService": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ExternalService"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "MapStringObject": {
+      "type": "object",
+      "additionalProperties": {}
+    },
+    "MapStringString": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "MapStringUpstreamInterface": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/UpstreamInterface"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "McpMcpApps": {
+      "type": "object",
+      "properties": {
+        "domainOverride": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Pattern": {
+      "type": "string"
+    },
+    "ResourceAccessType": {
+      "type": "string",
+      "enum": [
+        "READ",
+        "WRITE",
+        "SHARE"
+      ]
+    },
+    "ResourceAuthSettings": {
+      "type": "object",
+      "properties": {
+        "api_key_header": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "app_level_auth_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResourceAuthStatus"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authentication_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuthenticationType"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authorization_endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "client_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "client_secret": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "code_challenge": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "code_challenge_method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "code_verifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "global_auth_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResourceAuthStatus"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "redirect_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scopes_supported": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "token_endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "token_endpoint_auth_method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_level_auth_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResourceAuthStatus"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dynamically_registered": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "client_secret_hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resource": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "discovery_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "External services only (OAUTH): where DIAL Core reads OAuth metadata from to set up the client - an MCP server's URL, an API's URL that publishes protected resource metadata, or the authorization server's issuer URL. Never a traffic target. Absolute http or https URL; required to register a client automatically."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ResourceAuthStatus": {
+      "type": "string",
+      "enum": [
+        "SIGNED_IN",
+        "SIGNED_OUT",
+        "FAILED"
+      ]
+    },
+    "Route": {
+      "type": "object",
+      "properties": {
+        "attachmentPaths": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RouteAttachmentPath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxRetryAttempts": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "methods": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "order": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "paths": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Pattern"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "@\\{"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "permissions": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ResourceAccessType"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "@\\{"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "response": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RouteResponse"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rewritePath": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upstreams": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Upstream"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "userRoles": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "RouteAttachmentPath": {
+      "type": "object",
+      "properties": {
+        "requestBody": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "responseBody": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "RouteResponse": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ToolSetTransport": {
+      "type": "string",
+      "enum": [
+        "HTTP",
+        "SSE"
+      ]
+    },
+    "Translator": {
+      "type": "object",
+      "properties": {
+        "baseUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "in": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InterfaceType"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "out": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InterfaceType"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "TranslatorRef": {
+      "type": "object",
+      "properties": {
+        "definition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Translator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Translator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Upstream": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extraData": {
+          "type": "object"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "responsesEndpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "secretExtraData": {
+          "type": "object"
+        },
+        "tier": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baseUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "interfaces": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MapStringUpstreamInterface"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authType": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UpstreamAuthConfig"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "UpstreamAuthConfig": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/UpstreamAuthType"
+                },
+                {
+                  "type": "string",
+                  "pattern": "@\\{"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "headerName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Required for CUSTOM_HEADER, not allowed otherwise"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/UpstreamAuthType"
+        }
+      ]
+    },
+    "UpstreamAuthType": {
+      "type": "string",
+      "enum": [
+        "API_KEY",
+        "BEARER",
+        "CUSTOM_HEADER"
+      ]
+    },
+    "UpstreamInterface": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extraData": {
+          "type": "object"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "secretExtraData": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

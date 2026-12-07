@@ -1,0 +1,45 @@
+IMAGE_NAME ?= ai-dial-catalog-resolver
+PLATFORM ?= linux/amd64
+POETRY ?= poetry
+POETRY_PYTHON ?= python
+DOCKER ?= docker
+ARGS ?=
+
+# Any non-empty CI value (even 'false' or '0') means that CI is enabled
+CI ?=
+
+.PHONY: all init_env install build lint format test docker_build docker_run clean
+
+all: build
+
+init_env:
+	$(if $(CI),,$(POETRY) env use $(POETRY_PYTHON))
+
+install: init_env
+	$(POETRY) install --no-root
+
+# The resolver is a set of flat modules, not a package: "build" checks the image.
+build: install docker_build
+
+lint: install
+	$(POETRY) run ruff check .
+	$(POETRY) run ruff format --check .
+
+format: install
+	$(POETRY) run ruff check --fix .
+	$(POETRY) run ruff format .
+
+# Core integration tests need a running Core: see dial-core/README.md and
+# docs/LOCAL_CORE_TESTING.md (they are skipped unless DIAL_CORE_TEST_DIR is set).
+test: install
+	$(POETRY) run pytest --cov=. --cov-report=term --cov-report=xml:coverage.xml $(ARGS)
+
+docker_build:
+	$(DOCKER) build --platform $(PLATFORM) -t $(IMAGE_NAME):dev .
+
+docker_run: docker_build
+	$(DOCKER) run --rm $(IMAGE_NAME):dev --help
+
+clean:
+	$(POETRY) env remove --all
+	rm -rf .pytest_cache .ruff_cache coverage.xml

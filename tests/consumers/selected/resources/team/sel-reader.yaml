@@ -1,0 +1,12 @@
+kind: Role
+apiVersion: catalog.dialx.ai/v1alpha1
+name: sel-reader
+metadata:
+  path: sel-reader
+spec:
+  limits:
+    local.private-chat:
+      minute: 100
+      day: unlimited
+  costLimit:
+    day: 10

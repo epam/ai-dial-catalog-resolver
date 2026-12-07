@@ -1,0 +1,10 @@
+kind: Key
+apiVersion: catalog.dialx.ai/v1alpha1
+name: ci
+metadata:
+  path: ci
+spec:
+  key: ${var.ci_key}
+  project: ci
+  roles: [user]
+  secured: true

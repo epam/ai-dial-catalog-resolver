@@ -1,0 +1,13 @@
+# Override of a catalog model selected by `names`, merged last.
+kind: Model
+apiVersion: catalog.dialx.ai/v1alpha1
+name: beta.chat
+metadata:
+  path: beta.chat
+spec:
+  displayName: Beta (local)
+  endpoint: https://beta.example.com/v1
+  # a right-hand null deletes the key
+  iconUrl: null
+  limits:
+    maxTotalTokens: 1000

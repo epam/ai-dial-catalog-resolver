@@ -1,0 +1,17 @@
+kind: Route
+apiVersion: catalog.dialx.ai/v1alpha1
+name: sel-proxy
+metadata:
+  path: sel-proxy
+spec:
+  paths: [/sel-proxy]
+  methods: [GET, POST]
+  rewritePath: true
+  userRoles: [sel-admin]
+  upstreams:
+    - endpoint: https://upstream.example.com
+      key: upstream-key
+      weight: 1
+      tier: 0
+      extraData:
+        someKey: v

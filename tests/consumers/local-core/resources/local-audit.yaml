@@ -1,0 +1,7 @@
+kind: Interceptor
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-audit
+metadata:
+  path: local-audit
+spec:
+  endpoint: http://interceptors.example.com/audit

@@ -1,0 +1,10 @@
+kind: Key
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-ci
+metadata:
+  path: local-ci
+spec:
+  key: local-ci-key-0001
+  project: local-ci
+  roles: [local-user]
+  secured: true

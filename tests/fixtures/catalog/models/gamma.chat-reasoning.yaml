@@ -1,0 +1,13 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Model
+name: gamma.chat-reasoning
+labels:
+  adapter: direct
+  provider: acme
+spec:
+  type: chat
+  displayName: Gamma
+  overrideName: gamma
+  endpoint: ""
+  upstreams: []
+  userRoles: []

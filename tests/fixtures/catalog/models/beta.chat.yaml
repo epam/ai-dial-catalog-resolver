@@ -1,0 +1,13 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Model
+name: beta.chat
+labels:
+  adapter: direct
+  provider: other
+spec:
+  type: chat
+  displayName: Beta
+  overrideName: beta
+  endpoint: https://beta.example/v1/literal
+  upstreams: []
+  userRoles: []

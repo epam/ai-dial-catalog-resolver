@@ -1,0 +1,6 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Group
+name: dial-endpoint
+spec:
+  endpoint: "http://dial.dial-@{env.FIXTURE_ENV}.svc/deployments/@{spec.overrideName}/chat"
+  responsesEndpoint: null

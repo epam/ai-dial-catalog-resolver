@@ -1,0 +1,34 @@
+name: Release Workflow
+
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+    inputs:
+      promote:
+        type: boolean
+        default: false
+        description: Promote release to stable (for release-* branches only)
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core_integration:
+    permissions:
+      contents: read
+      id-token: write # integration-jwt requests a GitHub OIDC token
+    uses: ./.github/workflows/core-integration.yml
+
+  release:
+    needs: core_integration
+    uses: epam/ai-dial-ci/.github/workflows/python_docker_release.yml@5.1.0
+    with:
+      promote: ${{ github.event_name == 'workflow_dispatch' && inputs.promote }}
+      python-version: "3.14"
+      poetry-version: 2.5.2
+      platforms: "linux/amd64,linux/arm64"
+      trivy-severity: "CRITICAL,HIGH"
+      trivy-severity-for-sarif: "CRITICAL,HIGH,MEDIUM,LOW"
+    secrets: inherit

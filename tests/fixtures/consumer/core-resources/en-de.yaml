@@ -1,0 +1,10 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Translator
+name: en-de
+metadata:
+  bucket: platform
+  path: en-de
+spec:
+  in: openaiChatCompletions
+  out: anthropicMessages
+  baseUrl: https://translators.example.com/en-de

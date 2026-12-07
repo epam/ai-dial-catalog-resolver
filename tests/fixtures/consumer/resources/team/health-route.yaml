@@ -1,0 +1,18 @@
+kind: Route
+apiVersion: catalog.dialx.ai/v1alpha1
+name: health
+metadata:
+  path: health
+spec:
+  paths: [/health]
+  methods: [GET]
+  response:
+    status: 200
+    body: ok
+  rewritePath: false
+  userRoles: [user]
+  upstreams:
+    - endpoint: https://upstream.example.com
+      key: ${var.upstream_key}
+      extraData:
+        someKey: v

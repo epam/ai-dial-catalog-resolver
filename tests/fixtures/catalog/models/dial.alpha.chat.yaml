@@ -1,0 +1,14 @@
+apiVersion: catalog.dialx.ai/v1alpha1
+kind: Model
+name: dial.alpha.chat
+labels:
+  adapter: dial
+  provider: acme
+spec:
+  type: chat
+  displayName: Alpha via DIAL
+  overrideName: alpha
+  endpoint: ""
+  responsesEndpoint: https://should-be-deleted.example
+  upstreams: []
+  userRoles: []

@@ -1,0 +1,13 @@
+kind: Route
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-health
+metadata:
+  path: local-health
+spec:
+  paths: [/local-health]
+  methods: [GET]
+  response:
+    status: 200
+    body: ok
+  rewritePath: false
+  userRoles: [local-user]

@@ -1,0 +1,9 @@
+kind: Translator
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-translator
+metadata:
+  path: local-translator
+spec:
+  in: openaiChatCompletions
+  out: anthropicMessages
+  baseUrl: http://translators.example.com/local

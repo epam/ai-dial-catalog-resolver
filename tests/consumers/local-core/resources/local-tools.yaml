@@ -1,0 +1,11 @@
+kind: ToolSet
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-tools
+metadata:
+  bucket: platform
+  path: local-tools
+spec:
+  displayName: Local tools
+  endpoint: http://tools.example.com/mcp
+  transport: HTTP
+  reference: local-tools-reference
