@@ -7,6 +7,9 @@ permissions: {}
 jobs:
   dependabot:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # fetch-metadata lists the PR's commits
     if: |
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.repository_owner == 'epam'

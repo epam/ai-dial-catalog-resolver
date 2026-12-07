@@ -30,6 +30,10 @@ RUN pip install --no-cache-dir "poetry==${POETRY_VERSION}"
 # Install dependencies first so they're cached independently of script changes.
 COPY pyproject.toml poetry.lock ./
 RUN poetry install --only main --no-root
+# The venv seeds its own pip, which vendors pkg_resources (setuptools 70.3.0,
+# CVE-2025-47273). It is a build tool only, so drop it before the venv is copied.
+RUN rm -rf /app/.venv/lib/python3.14/site-packages/pip* \
+           /app/.venv/bin/pip*
 
 FROM ${PYTHON_IMAGE}
 
