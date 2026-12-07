@@ -699,7 +699,8 @@ shared [`epam/ai-dial-ci`](https://github.com/epam/ai-dial-ci) workflows:
   workflow (`make lint`, `make test`, ORT and Trivy scans, image build) and the Core
   integration workflow.
 - `release.yml` runs, on pushes to `development`, the Core integration workflow and then
-  the shared release workflow, which publishes the image to GHCR.
+  the shared release workflow, which publishes the image to GHCR and Docker Hub,
+  so users can pull it from either registry.
 - `core-integration.yml` is the reusable workflow with the two Core jobs described above.
 - `pr-title-check.yml` validates Conventional Commits titles; `dependabot-automation.yml`
   and `cleanup-untagged-images.yml` keep dependency updates and the registry tidy.

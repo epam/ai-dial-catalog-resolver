@@ -71,6 +71,16 @@ nothing to install, and the host only supplies the consumer repo and a place for
 the output. The *project root* (see above) is what gets mounted: it holds the
 config file, `resources/`, `groups/` and the rest of the consumer layout.
 
+Published images (multi-arch, `linux/amd64` and `linux/arm64`) are available from
+both registries; the `development` tag follows the `development` branch:
+
+```bash
+docker pull ghcr.io/epam/ai-dial-catalog-resolver:development
+docker pull docker.io/epam/ai-dial-catalog-resolver:development
+```
+
+To build it yourself instead:
+
 ```bash
 docker build -t ai-dial-catalog-resolver .
 

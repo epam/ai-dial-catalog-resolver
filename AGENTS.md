@@ -35,7 +35,7 @@ make lint                                    # ruff check + ruff format --check,
 .venv/bin/python tests/check_parity.py       # after touching yamlcore.py; needs yq + jq
 ```
 
-CI (`.github/workflows/`) calls `make lint` and `make test` on pull requests to `development`, and the Core integration jobs. Run both locally before pushing; format with `make format`.
+CI (`.github/workflows/`) calls `make lint` and `make test` on pull requests to `development`, and the Core integration jobs. Run both locally before pushing; format with `make format`. On pushes to `development`, `release.yml` runs the Core integration jobs, then the shared `epam/ai-dial-ci` release workflow, which publishes the multi-arch image to GHCR and Docker Hub, so users can pull it from either registry.
 
 ## Conventions and gotchas
 
