@@ -93,7 +93,7 @@ def test_metadata_names_license_python_range_and_urls(artifacts):
         entry = next(n for n in archive.namelist() if n.endswith("METADATA"))
         text = archive.read(entry).decode()
     assert re.search(r"^License-Expression: Apache-2.0$", text, re.MULTILINE)
-    assert re.search(r"^Requires-Python: >=3.14,<3.15$", text, re.MULTILINE)
+    assert re.search(r"^Requires-Python: >=3.14,<3.16$", text, re.MULTILINE)
     for label in ("Homepage", "Source", "Issues"):
         assert f"Project-URL: {label}," in text, label
     assert "Classifier:" in text and "Keywords:" in text

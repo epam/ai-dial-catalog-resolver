@@ -36,8 +36,8 @@ the plan so that turning it on is a small, reviewed change.
 - Add the release job to the shared release workflow setup, with that
   environment.
 - Check that the name `ai-dial-catalog-resolver` is still free on PyPI.
-- Decide the Python range: it is `>=3.14,<3.15`, because CI and the Docker
-  image only run 3.14.
+- Decide the Python range: it is `>=3.14,<3.16`. 3.14 is the primary version
+  (CI, the Docker image, release builds); 3.15 runs the test suite in CI.
 
 ## Try the artifacts locally
 

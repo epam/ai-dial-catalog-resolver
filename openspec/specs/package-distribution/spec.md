@@ -47,7 +47,7 @@ The sdist SHALL contain the package sources, `README.md`, `LICENSE`, `pyproject.
 - **THEN** the required files are present and the excluded directories are absent
 
 ### Requirement: Package metadata
-The project metadata SHALL name the license, authors, keywords, classifiers, the supported Python range (`>=3.14,<3.15`) and project URLs (homepage, source, issues), so the built artifacts pass metadata validation.
+The project metadata SHALL name the license, authors, keywords, classifiers, the supported Python range (`>=3.14,<3.16`) and project URLs (homepage, source, issues), so the built artifacts pass metadata validation.
 
 #### Scenario: Metadata check
 - **WHEN** `make dist` builds the artifacts
