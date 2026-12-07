@@ -212,7 +212,9 @@ manager that yields the catalog root for the whole run:
 and checks that an explicit `source` agrees with it. The token comes from the
 variable named by `catalog.tokenEnv` (default `CATALOG_TOKEN`): HTTP Basic for
 git, Bearer for archives. For git, the username is `x-access-token`
-(`_git_username`), which GitHub accepts for any of its tokens. The temporary directory is removed
+(`_git_username`), which GitHub accepts for any of its tokens, or `gitlab-ci-token`
+when the token's value equals `CI_JOB_TOKEN` (the only username GitLab accepts for a
+job token). `CI_JOB_TOKEN` is never used unless the consumer points a token variable at it. The temporary directory is removed
 when the run ends, on success or failure.
 
 Specified in [catalog-source](../openspec/specs/catalog-source/spec.md).
