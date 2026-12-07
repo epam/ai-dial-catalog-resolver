@@ -89,11 +89,11 @@ The resolver SHALL leave text that is not a `@{...}` reference unchanged, includ
 - **WHEN** a string is `${var.region}/{{ .Values.name }}`
 - **THEN** the output string is identical, and the resolver does not read the environment for it
 
-#### Scenario: Legacy secret syntax no longer expanded
+#### Scenario: Dollar-brace env syntax not expanded
 - **WHEN** a string is `${env.API_KEY}`
 - **THEN** it is written unchanged, even if `API_KEY` is set
 
-#### Scenario: Former endpoint placeholders not expanded
+#### Scenario: Single-brace placeholders not expanded
 - **WHEN** `spec.endpoint` or an `upstreams[].endpoint` is `https://{env}.example/{spec.overrideName}`
 - **THEN** it is written unchanged
 
@@ -112,32 +112,6 @@ The resolver SHALL fail with an error for a `@{` that is not closed by `}` or wh
 - **WHEN** a string contains `@{}`
 - **THEN** the resolver fails with an error
 
-### Requirement: Endpoint template setting rejected
-The resolver SHALL fail with an error naming the `endpointTemplate` key when the config sets it, and SHALL NOT ignore it silently.
-
-#### Scenario: Removed key present
-- **WHEN** the config sets `endpointTemplate`
-- **THEN** the resolver fails before writing output, naming the key and suggesting a group fragment that sets `spec.endpoint`
-
-#### Scenario: Key absent
-- **WHEN** the config does not set `endpointTemplate`
-- **THEN** resolution proceeds as before
-
-### Requirement: Run references rejected
-The resolver SHALL fail with an error for any `@{run.<name>}` reference, in a document or a config setting, naming the reference and the place it appears and saying that `@{run.env}` was removed in favour of a literal value or `@{env.NAME}`. A document field named `run` SHALL NOT be reachable through `@{run.<name>}`.
-
-#### Scenario: Former environment name in model data
-- **WHEN** a model string is `https://@{run.env}.example/v1`
-- **THEN** the run fails with an error naming `@{run.env}`, the model, and the replacements
-
-#### Scenario: Former environment name in a setting
-- **WHEN** `output.path` is `resolved/@{run.env}/`
-- **THEN** the run fails before writing output, naming `output.path`
-
-#### Scenario: Document field named run
-- **WHEN** a document has a top-level field `run` with a key `env` and a string contains `@{run.env}`
-- **THEN** the run fails as for any other `@{run.*}` reference
-
 ### Requirement: References in path settings
 The resolver SHALL expand `@{...}` references in `resourcesPath` and `output.path`, where `@{env.NAME}` is available.
 
@@ -153,13 +127,3 @@ The resolver SHALL expand `@{...}` references in `resourcesPath` and `output.pat
 - **WHEN** a config setting references `@{env.MISSING}` and `MISSING` is unset
 - **THEN** the resolver fails with an error naming the variable and the setting
 
-### Requirement: Legacy path placeholders rejected
-The resolver SHALL fail with an error naming the setting and the replacement when `resourcesPath` or `output.path` contains `{env}`, `{name}`, `{spec.overrideName}`, `{bucket}` or `{path}`.
-
-#### Scenario: Old environment placeholder
-- **WHEN** `output.path` is `resolved/{env}/`
-- **THEN** the resolver fails before writing output, naming `output.path` and suggesting a literal environment name or `@{env.NAME}`
-
-#### Scenario: Not a legacy setting
-- **WHEN** a model string contains `{env}`
-- **THEN** it is written unchanged, as for any foreign placeholder

@@ -591,15 +591,6 @@ def test_field_reference_in_catalog_setting_is_rejected(consumers, monkeypatch, 
     assert "only @{env.NAME}" in capsys.readouterr().err
 
 
-def test_legacy_base_section_is_rejected(consumers, monkeypatch, capsys):
-    _, remote = consumers
-    _config(remote, "base:\n  repo: ../catalog\n  path: models/")
-    assert _run(remote, monkeypatch) == 1
-    err = capsys.readouterr().err
-    assert "'base' was renamed to 'catalog'" in err and "'location'" in err
-    assert not (remote / "resolved").exists()
-
-
 def test_token_env_is_not_expanded(consumers, monkeypatch):
     _, remote = consumers
     _config(

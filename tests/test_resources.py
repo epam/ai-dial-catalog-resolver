@@ -248,62 +248,11 @@ def test_catalog_path_narrows_the_scan(repo):
 # --- removed settings -------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    "append,expected",
-    [
-        ("\ninclude:\n  names: [a]\n", ["'include' moved", "resources.models.include"]),
-        ("\nexclude:\n  names: [a]\n", ["resources.models.exclude"]),
-        ("\ngroups: []\n", ["resources.models.groups"]),
-        ("\nenv:\n  path: envs/dev/\n", ["env.path", "resourcesPath"]),
-        (
-            "\nterraform:\n  resourceType: aidial_model\n",
-            [
-                "terraform.resourceType",
-                "was removed",
-                "terraform.schema",
-                "terraform.linkReferences",
-            ],
-        ),
-        (
-            "\nterraform:\n  bucket: b\n",
-            ["terraform.bucket", "metadata.bucket"],
-        ),
-        ("\nterraform:\n  path: p\n", ["terraform.path", "metadata.path"]),
-        ("\nterraform:\n  name: n\n", ["terraform.name"]),
-        ("\nroles:\n  schema: s.json\n", ["roles.schema", "never read"]),
-    ],
-)
-def test_removed_settings_name_their_replacement(repo, append, expected):
-    repo.config(append=append)
-    result = repo.run()
-    fails(result, *expected)
-    assert not repo.out.exists()
-
-
-@pytest.mark.parametrize(
-    ("section", "key"),
-    [("roles", "path"), ("catalogSchemas", "bucket"), ("applications", "bucket")],
-)
-def test_placement_settings_of_a_section_are_removed(repo, section, key):
-    repo.config(append=f"  {section}:\n    terraform:\n      {key}: x\n")
-    fails(
-        repo.run(),
-        f"resources.{section}.terraform.{key}",
-        f"metadata.{key}",
-    )
-    assert not repo.out.exists()
-
-
 def test_link_references_must_be_a_boolean(repo):
     repo.config(append='\nterraform:\n  linkReferences: "yes"\n')
     result = repo.run()
     fails(result, "terraform.linkReferences", "true or false")
     assert not repo.out.exists()
-
-
-def test_catalog_schema_is_rejected(repo):
-    repo.config({"location: ../catalog\n": "location: ../catalog\n  schema: s.json\n"})
-    fails(repo.run(), "catalog.schema", "never read")
 
 
 # --- selection --------------------------------------------------------------
@@ -748,11 +697,6 @@ def test_catalog_schema_without_an_id_names_the_document(repo):
     fails(repo.run(), "CatalogSchema 'bad'", "$id")
 
 
-def test_catalog_schema_terraform_name_is_rejected(repo):
-    repo.config(append="  catalogSchemas:\n    terraform:\n      name: x\n")
-    fails(repo.run(), "resources.catalogSchemas.terraform", "was removed")
-
-
 # --- keys and routes --------------------------------------------------------
 
 
@@ -781,11 +725,6 @@ def test_key_environment_reference_is_expanded(repo):
     )
     assert repo.run().returncode == 0
     assert repo.read("key.fromenv.json")["key"] == "k"
-
-
-def test_key_terraform_name_is_rejected(repo):
-    repo.config(append="  keys:\n    terraform:\n      name: x\n")
-    fails(repo.run(), "resources.keys.terraform", "was removed")
 
 
 # --- kinds without a Terraform resource ---------------------------------------
@@ -895,23 +834,6 @@ def test_same_config_as_json_writes_every_document(repo):
     assert result.returncode == 0, result.stderr
     assert "application.chat-app.json" in repo.names()
     assert repo.names("model.*")
-
-
-def test_terraform_block_is_rejected_for_core_only_kinds(repo):
-    repo.config(append="  interceptors:\n    terraform:\n      name: x\n")
-    fails(repo.run("-f", "json"), "resources.interceptors.terraform", "was removed")
-
-
-@pytest.mark.parametrize("section", ["models", "roles", "applicationTypeSchemas"])
-def test_an_empty_terraform_block_is_rejected_too(repo, section):
-    if section == "models":
-        repo.config(append="    terraform: {}\n")  # models is the last section
-    else:
-        repo.config(append=f"  {section}:\n    terraform: {{}}\n")
-    result = repo.run()
-    fails(result, f"resources.{section}.terraform", "resource type is fixed")
-    assert "provider computes `name`" in result.stderr
-    assert not repo.out.exists()
 
 
 # --- schema validation ------------------------------------------------------
