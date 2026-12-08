@@ -517,7 +517,7 @@ def test_plain_http_to_a_remote_host_warns():
     (warning,) = apply.warnings_for(
         apply.Settings(url="http://dial.example.com", api_key=KEY)
     )
-    assert "plain http" in warning and "dial.example.com" in warning
+    assert warning.startswith("apply.url uses plain http to dial.example.com:")
 
 
 def test_insecure_warns_for_https_only():

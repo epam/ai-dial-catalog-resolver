@@ -14,6 +14,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   core_integration:
     permissions:
@@ -23,6 +26,9 @@ jobs:
 
   release:
     needs: core_integration
+    permissions:
+      contents: write # git tag and GitHub release
+      security-events: write # upload Trivy SARIF
     uses: epam/ai-dial-ci/.github/workflows/python_docker_release.yml@6.0.1
     with:
       promote: ${{ github.event_name == 'workflow_dispatch' && inputs.promote }}
