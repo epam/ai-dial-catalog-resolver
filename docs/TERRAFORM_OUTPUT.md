@@ -91,10 +91,10 @@ terraform providers schema -json > tf-schema.json
 ```
 
 **Provider compatibility.** This release of the resolver is built and tested
-against `epam/aidial` **0.3.7** (`terraform.PROVIDER_VERSION`); the schema
+against `epam/aidial` **0.3.10** (`terraform.PROVIDER_VERSION`); the schema
 fixture is that release's export, and `tests/fixtures/provider-schema.meta.json`
 records it. Pin your Terraform workspace to the same release
-(`version = "= 0.3.7"` in `required_providers`) and export the schema from it.
+(`version = "= 0.3.10"` in `required_providers`) and export the schema from it.
 Other releases may work: a key the schema does not describe still renders by
 the built-in rules, with a warning. Moving the resolver to a new provider
 release means re-exporting the fixture with

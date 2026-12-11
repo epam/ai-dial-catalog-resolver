@@ -475,6 +475,34 @@
             }
           ]
         },
+        "resource_dependencies": {
+          "anyOf": [
+            {
+              "description": "Declared resource dependencies for this application. Present only when the application declares dependencies; omitted otherwise.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ResourceDependency"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "analyticsSecured": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "externalServices": {
           "anyOf": [
             {
@@ -743,6 +771,10 @@
           "anyOf": [
             {
               "$ref": "#/$defs/TranslatorRef"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
             },
             {
               "type": "null"
@@ -1358,6 +1390,111 @@
         "FAILED"
       ]
     },
+    "ResourceDependency": {
+      "description": "A declared resource dependency \u2014 a request, not a grant. The record carries no access of its own; at request start Core verifies the initiator's reach and the required admin consent, and only then bakes the grant into the per-request key the app holds.\n",
+      "type": "object",
+      "properties": {
+        "access": {
+          "anyOf": [
+            {
+              "description": "The access types this dependency requests: READ and/or WRITE.",
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ResourceAccessType"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "@\\{"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "description": "Descriptor kind; must be \"dial.resourceLink\".",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "link_id": {
+          "anyOf": [
+            {
+              "description": "Unique identity of this record within the application's declaration.",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "required": {
+          "anyOf": [
+            {
+              "description": "When true, an unresolvable or unconsented dependency fails the call with 403. When false (default), the dependency degrades silently.\n",
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResourceDependencyTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delegate": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ResourceDependencyTarget": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "anyOf": [
+            {
+              "description": "A DIAL resource URL in one of two forms: `<type>/<bucket>/<path>`, a concrete bucket (e.g. \"files/public/policies/\"), or `<type>/{current-user}/<path>`, the calling user's own bucket (e.g. \"skills/{current-user}/\"). Checked when the application is written through the API; an application from a config file is not checked on load, and an entry that does not follow the grammar never resolves.\n",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
     "Route": {
       "type": "object",
       "properties": {
@@ -1624,42 +1761,20 @@
             }
           ]
         }
-      }
+      },
+      "required": [
+        "out"
+      ]
     },
     "TranslatorRef": {
-      "type": "object",
-      "properties": {
-        "definition": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Translator"
-            },
-            {
-              "type": "null"
-            }
-          ]
+      "oneOf": [
+        {
+          "type": "string"
         },
-        "name": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "inline": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Translator"
-            },
-            {
-              "type": "null"
-            }
-          ]
+        {
+          "$ref": "#/$defs/Translator"
         }
-      }
+      ]
     },
     "Upstream": {
       "type": "object",

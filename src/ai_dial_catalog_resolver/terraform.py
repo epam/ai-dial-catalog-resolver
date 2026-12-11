@@ -52,7 +52,7 @@ class TerraformError(Exception):
 # fixture is its schema export (tests/refresh_provider_schema.sh), and a test
 # keeps this constant in step with tests/fixtures/provider-schema.meta.json.
 PROVIDER_SOURCE = "epam/aidial"
-PROVIDER_VERSION = "0.3.7"
+PROVIDER_VERSION = "0.3.10"
 MODEL_RESOURCE = kinds.MODEL_RESOURCE
 ROLE_RESOURCE = kinds.ROLE_RESOURCE
 
@@ -73,7 +73,13 @@ ONE_LEVEL_OPAQUE = {"interfaces"}
 CONDITIONAL_PRICE_KEYS = {"if_true", "if_false"}
 
 # spec.type is free-form lowercase in the catalog; the provider takes an enum.
-TYPE_ENUM = {"chat": "CHAT", "completion": "COMPLETION", "embedding": "EMBEDDING"}
+TYPE_ENUM = {
+    "chat": "CHAT",
+    "completion": "COMPLETION",
+    "embedding": "EMBEDDING",
+    "moderation": "MODERATION",
+    "transcription": "TRANSCRIPTION",
+}
 
 _CAMEL_BOUNDARY = re.compile(r"(?<!^)(?=[A-Z])")
 _LABEL_ILLEGAL = re.compile(r"[^0-9A-Za-z_]+")
@@ -683,7 +689,10 @@ def _prepare_spec(spec, kind=None, resource_id=None):
 
 
 # What each kind does to the converted spec before it is written, by Kind.name.
-_BODY_HOOKS = {"Model": _model_body, "Role": _role_body}
+_BODY_HOOKS = {
+    "Model": _model_body,
+    "Role": _role_body,
+}
 
 
 def build_attributes(

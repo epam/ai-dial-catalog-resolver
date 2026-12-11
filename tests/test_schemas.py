@@ -72,6 +72,47 @@ def model(**spec):
         model(upstreams=[{"authType": {"type": "CUSTOM_HEADER", "headerName": "X"}}]),
         model(upstreams=[{"authType": "BEARER"}]),
         document("Route", {"upstreams": [{"authType": {"type": "API_KEY"}}]}),
+        # Core 0.51.0
+        model(type="transcription", analyticsSecured=True),
+        model(type="moderation"),
+        document("Interceptor", {"endpoint": "http://i", "analyticsSecured": True}),
+        document(
+            "ToolSet",
+            {"analyticsSecured": False},
+            metadata={"bucket": "b", "path": "x"},
+        ),
+        document(
+            "Application",
+            {
+                "analyticsSecured": True,
+                "resourceDependencies": [
+                    {
+                        "kind": "dial.resourceLink",
+                        "link_id": "l",
+                        "target": {"url": "files/x"},
+                        "access": ["READ"],
+                    }
+                ],
+            },
+            metadata={"bucket": "b", "path": "x"},
+        ),
+        document(
+            "Key",
+            {
+                "key": "k",
+                "project": "p",
+                "roles": ["r"],
+                "budget": {"costObject": "ORG", "policy": "p"},
+            },
+        ),
+        document(
+            "Alias",
+            {
+                "presentAs": "router",
+                "analyticsSecured": True,
+                "target": {"path": "routers/r"},
+            },
+        ),
     ],
 )
 def test_valid_documents(doc):
@@ -235,6 +276,8 @@ def test_generator_overlay_replaces_definitions_and_owns_required(generated):
         "chat",
         "completion",
         "embedding",
+        "moderation",
+        "transcription",
     ]
     assert model_schema["properties"]["spec"]["required"] == ["type"]
     assert "required" not in generated["role.json"]["properties"]["spec"]

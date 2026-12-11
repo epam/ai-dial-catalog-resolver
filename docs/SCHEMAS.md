@@ -74,7 +74,7 @@ which Core also accepts). To move to a
 new Core release:
 
 ```bash
-.venv/bin/python tools/gen_schemas.py --core-version 0.50.9
+.venv/bin/python tools/gen_schemas.py --core-version 0.51.0
 ```
 
 The command fetches that release's `docs/open_api_core.yaml` (cached in

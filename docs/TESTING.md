@@ -1,7 +1,7 @@
 # Tests
 
 ```bash
-.venv/bin/python -m pytest tests/          # ~770 tests, ~2 min (make test adds coverage)
+.venv/bin/python -m pytest tests/          # ~830 tests, ~2 min (make test adds coverage)
 ```
 
 | | |

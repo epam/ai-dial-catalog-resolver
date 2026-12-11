@@ -15,7 +15,9 @@
       "enum": [
         "chat",
         "completion",
-        "embedding"
+        "embedding",
+        "moderation",
+        "transcription"
       ]
     },
     "Pattern": {
@@ -84,28 +86,35 @@
       ]
     },
     "PricingRate": {
-      "anyOf": [
-        {
+      "type": "object",
+      "properties": {
+        "rate": {
           "type": "string"
         },
-        {
-          "type": "object",
-          "properties": {
-            "rate": {
+        "test": {
+          "$ref": "#/$defs/Condition"
+        },
+        "ifTrue": {
+          "oneOf": [
+            {
               "type": "string"
             },
-            "test": {
-              "$ref": "#/$defs/Condition"
-            },
-            "ifTrue": {
-              "$ref": "#/$defs/PricingRate"
-            },
-            "ifFalse": {
+            {
               "$ref": "#/$defs/PricingRate"
             }
-          }
+          ]
+        },
+        "ifFalse": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/PricingRate"
+            }
+          ]
         }
-      ]
+      }
     },
     "UpstreamAuthConfig": {
       "anyOf": [

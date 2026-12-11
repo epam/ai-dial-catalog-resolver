@@ -478,6 +478,20 @@
               "type": "null"
             }
           ]
+        },
+        "analyticsSecured": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -558,6 +572,10 @@
           "anyOf": [
             {
               "$ref": "#/$defs/TranslatorRef"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
             },
             {
               "type": "null"
@@ -656,7 +674,9 @@
       "enum": [
         "chat",
         "completion",
-        "embedding"
+        "embedding",
+        "moderation",
+        "transcription"
       ]
     },
     "Operator": {
@@ -676,7 +696,14 @@
         "completion": {
           "anyOf": [
             {
-              "$ref": "#/$defs/PricingRate"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/PricingRate"
+                }
+              ]
             },
             {
               "type": "string",
@@ -690,7 +717,14 @@
         "prompt": {
           "anyOf": [
             {
-              "$ref": "#/$defs/PricingRate"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/PricingRate"
+                }
+              ]
             },
             {
               "type": "string",
@@ -714,7 +748,14 @@
         "cacheRead": {
           "anyOf": [
             {
-              "$ref": "#/$defs/PricingRate"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/PricingRate"
+                }
+              ]
             },
             {
               "type": "string",
@@ -728,7 +769,14 @@
         "cacheWrite": {
           "anyOf": [
             {
-              "$ref": "#/$defs/PricingRate"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/PricingRate"
+                }
+              ]
             },
             {
               "type": "string",
@@ -742,64 +790,71 @@
       }
     },
     "PricingRate": {
-      "anyOf": [
-        {
-          "type": "string"
+      "type": "object",
+      "properties": {
+        "rate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
-        {
-          "type": "object",
-          "properties": {
-            "rate": {
-              "anyOf": [
+        "test": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ifTrue": {
+          "anyOf": [
+            {
+              "oneOf": [
                 {
                   "type": "string"
                 },
                 {
-                  "type": "null"
-                }
-              ]
-            },
-            "test": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/Condition"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "ifTrue": {
-              "anyOf": [
-                {
                   "$ref": "#/$defs/PricingRate"
-                },
-                {
-                  "type": "string",
-                  "pattern": "@\\{"
-                },
-                {
-                  "type": "null"
                 }
               ]
             },
-            "ifFalse": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/PricingRate"
-                },
-                {
-                  "type": "string",
-                  "pattern": "@\\{"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
             }
-          }
+          ]
+        },
+        "ifFalse": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/PricingRate"
+                }
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
-      ]
+      }
     },
     "TokenLimits": {
       "type": "object",
@@ -889,42 +944,20 @@
             }
           ]
         }
-      }
+      },
+      "required": [
+        "out"
+      ]
     },
     "TranslatorRef": {
-      "type": "object",
-      "properties": {
-        "definition": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Translator"
-            },
-            {
-              "type": "null"
-            }
-          ]
+      "oneOf": [
+        {
+          "type": "string"
         },
-        "name": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "inline": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Translator"
-            },
-            {
-              "type": "null"
-            }
-          ]
+        {
+          "$ref": "#/$defs/Translator"
         }
-      }
+      ]
     },
     "Upstream": {
       "type": "object",

@@ -1,7 +1,7 @@
 {
   "provider": {
     "source": "registry.terraform.io/epam/aidial",
-    "version": "0.3.7"
+    "version": "0.3.10"
   },
   "terraform": "1.17.0"
 }
