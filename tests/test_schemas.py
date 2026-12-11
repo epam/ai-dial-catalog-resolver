@@ -47,6 +47,8 @@ KIND_OF = {
     "interceptor": "Interceptor",
     "translator": "Translator",
     "alias": "Alias",
+    "router": "Router",
+    "package": "Package",
     "group": "Group",
 }
 
@@ -252,6 +254,11 @@ def openapi(**defs):
         },
         "Translator": {"type": "object", "properties": {"baseUrl": {"type": "string"}}},
         "Alias": {"type": "object", "properties": {"presentAs": {"type": "string"}}},
+        "Router": {"type": "object", "properties": {"mode": {"type": "string"}}},
+        "PolicyPackage": {
+            "type": "object",
+            "properties": {"deployments": {"type": "array"}},
+        },
     }
     return {"components": {"schemas": {**base, **defs}}}
 
@@ -351,7 +358,16 @@ def test_committed_schemas_match_a_regeneration():
 
 # --- metadata -----------------------------------------------------------------
 
-PLATFORM_KINDS = ("Model", "Role", "Key", "Route", "Interceptor", "Translator")
+PLATFORM_KINDS = (
+    "Model",
+    "Role",
+    "Key",
+    "Route",
+    "Interceptor",
+    "Translator",
+    "Router",
+    "Package",
+)
 VALID_SPECS = {
     "Interceptor": {"endpoint": "http://i"},
     "Translator": {
@@ -363,6 +379,8 @@ VALID_SPECS = {
     "Role": {},
     "Key": {"key": "k", "project": "p", "roles": ["r"]},
     "Route": {"paths": ["/x"], "upstreams": [{"endpoint": "http://u"}]},
+    "Router": {},
+    "Package": {"deployments": ["m"]},
 }
 
 
@@ -496,6 +514,8 @@ def _snake(name):
         ("Interceptor", "aidial_interceptor"),
         ("Translator", "aidial_translator"),
         ("Alias", "aidial_alias"),
+        ("Router", "aidial_router"),
+        ("Package", "aidial_package"),
     ],
 )
 def test_schema_requires_what_the_provider_requires(kind, resource):

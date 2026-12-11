@@ -27,6 +27,8 @@ NAMES = (
     "interceptor",
     "translator",
     "alias",
+    "router",
+    "package",
     "group",
 )
 

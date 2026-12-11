@@ -51,6 +51,8 @@ TOOLSET_RESOURCE = "aidial_toolset"
 INTERCEPTOR_RESOURCE = "aidial_interceptor"
 TRANSLATOR_RESOURCE = "aidial_translator"
 ALIAS_RESOURCE = "aidial_alias"
+ROUTER_RESOURCE = "aidial_router"
+PACKAGE_RESOURCE = "aidial_package"
 
 
 class KindError(Exception):
@@ -255,6 +257,27 @@ def _lint_application(document, where):
     return []
 
 
+def _lint_router(document, where):
+    """What Core 0.51.0 enforces on a router (it answers 422)."""
+    spec = document.get("spec")
+    if not isinstance(spec, dict):
+        return []
+    messages = []
+    if spec.get("decision") is not None and spec.get("mode") != "decision":
+        messages.append("spec: decision is only allowed with mode: decision")
+    if spec.get("endpoint") is not None:
+        messages.append("spec: a router has interfaces, not an endpoint")
+    return messages
+
+
+def _lint_package(document, where):
+    """Core 0.51.0 rejects a package with no deployments."""
+    spec = document.get("spec")
+    if isinstance(spec, dict) and spec.get("deployments") == []:
+        return ["spec: deployments must name at least one deployment"]
+    return []
+
+
 # --- references ------------------------------------------------------------
 
 
@@ -270,6 +293,11 @@ def _role_link_values(spec, name, metadata):
     short name, so both match.
     """
     return [name, f"roles/{metadata['bucket']}/{metadata['path']}"]
+
+
+def _package_link_values(spec, name, metadata):
+    """A package is named in a policy's `object` as `@<path>`, its `reference`."""
+    return [f"@{metadata['path']}"]
 
 
 def _deployment_link_values(spec, name, metadata):
@@ -459,7 +487,39 @@ TRANSLATOR = Kind(
     buckets=PLATFORM_BUCKETS,
 )
 
-# An alias points a name at a model, application or toolset (`target_path`,
+# A router is a deployment that forwards requests to other deployments or
+# decides where they go (Core 0.51.0, preview). The provider takes interfaces,
+# never an endpoint, and only the platform bucket.
+ROUTER = Kind(
+    name="Router",
+    section="routers",
+    terraform_resource=ROUTER_RESOURCE,
+    lint=_lint_router,
+    references=(
+        Reference("catalog_schema_id", "CatalogSchema"),
+        Reference("application_type_schema_id", "ApplicationTypeSchema"),
+        Reference("user_roles", "Role"),
+    ),
+    link_values=_deployment_link_values,
+    link_attribute="api_name",
+    collection="routers",
+    buckets=PLATFORM_BUCKETS,
+)
+
+# A package names deployments for spending policies (Core 0.51.0, preview). A
+# policy lists it as `@<path>`, which the provider exposes as `reference`.
+PACKAGE = Kind(
+    name="Package",
+    section="packages",
+    terraform_resource=PACKAGE_RESOURCE,
+    lint=_lint_package,
+    link_values=_package_link_values,
+    link_attribute="reference",
+    collection="packages",
+    buckets=PLATFORM_BUCKETS,
+)
+
+# An alias points a name at a model, application, toolset or router (`target_path`,
 # `<collection>/<name>`). The provider takes it as a plain string, so a link is
 # a template around the target's `api_name`.
 ALIAS = Kind(
@@ -475,6 +535,7 @@ ALIAS = Kind(
                 ("models", "Model"),
                 ("applications", "Application"),
                 ("toolsets", "ToolSet"),
+                ("routers", "Router"),
             ),
         ),
     ),
@@ -507,6 +568,8 @@ KINDS = (
     INTERCEPTOR,
     TRANSLATOR,
     APPLICATION_TYPE_SCHEMA,
+    ROUTER,
+    PACKAGE,
     ALIAS,
 )
 

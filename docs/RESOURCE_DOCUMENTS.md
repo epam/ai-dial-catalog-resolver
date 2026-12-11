@@ -101,7 +101,8 @@ but the two schema kinds have an authoring schema (see
 [Schemas and validation](SCHEMAS.md#schemas-and-validation)),
 and the provider computes `name`. A `Translator`'s `spec` is
 `in`, `out` and `baseUrl`; an `Alias`'s is Core's own shape, `presentAs` and
-`target: {path: models/<name>}` (`applications/<name>`, `toolsets/<name>`),
+`target: {path: models/<name>}` (`applications/<name>`, `toolsets/<name>`,
+`routers/<name>`),
 which Terraform output writes as `present_as` and `target_path`. A `target` with
 any other key (Core's `id`, `version`) cannot be written and fails the run. An
 `ApplicationTypeSchema`'s

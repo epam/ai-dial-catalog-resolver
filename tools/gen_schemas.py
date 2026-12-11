@@ -4,7 +4,8 @@
     tools/gen_schemas.py --core-version 0.49.4
 
 Takes the `Model`, `Role`, `Key`, `Route`, `Application`, `ToolSet`,
-`Interceptor`, `Translator` and `Alias` definitions of one DIAL Core
+`Interceptor`, `Translator`, `Alias`, `Router` and `Package` (Core's
+`PolicyPackage`) definitions of one DIAL Core
 OpenAPI document, applies overlay/overlay.json, relaxes the result for the
 resolver's pipeline and writes `schemas/<kind>.json`, `schemas/group.json` and
 `schemas/meta.json` (which records the Core version). It prints the properties
@@ -59,7 +60,11 @@ CORE_KINDS = (
     "Interceptor",
     "Translator",
     "Alias",
+    "Router",
+    "Package",
 )
+# The Core definition behind a kind whose name differs from it.
+DEFINITIONS = {"Package": "PolicyPackage"}
 OPEN_KEYS = {"features", "defaults", "defaultHeaders", "extraData", "secretExtraData"}
 SCALARS = {"string", "integer", "number", "boolean"}
 # Annotations that say nothing about the shape a document must have.
@@ -200,7 +205,7 @@ def transform(node, defs):
 def spec_definition(kind, defs, overlay):
     """Apply the overlay's `required` for one kind on top of its Core definition."""
     entry = overlay["kinds"][kind]
-    spec = dict(defs[kind])
+    spec = dict(defs[DEFINITIONS.get(kind, kind)])
     spec.pop("required", None)
     if entry.get("properties"):
         extra = rewrite_refs(entry["properties"])
@@ -268,11 +273,15 @@ def generate(openapi, overlay, core_version):
 
     files = {}
     for kind in CORE_KINDS:
-        if kind not in components:
-            raise SystemExit(f"Core {core_version} has no {kind} definition")
-        working = {**components, kind: spec_definition(kind, components, overlay)}
-        spec = transform(working[kind], working)
-        names = reachable(working, [kind]) - {kind}
+        definition = DEFINITIONS.get(kind, kind)
+        if definition not in components:
+            raise SystemExit(f"Core {core_version} has no {definition} definition")
+        working = {
+            **components,
+            definition: spec_definition(kind, components, overlay),
+        }
+        spec = transform(working[definition], working)
+        names = reachable(working, [definition]) - {definition}
         defs = {name: transform(working[name], working) for name in sorted(names)}
         # Opening the pass-through keys can orphan definitions (Features).
         used = reachable({**defs, "": spec}, [""]) - {""}

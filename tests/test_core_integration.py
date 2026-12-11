@@ -68,6 +68,8 @@ REST_SEGMENT = {
     "aidial_interceptor": "interceptors",
     "aidial_translator": "translators",
     "aidial_alias": "aliases",
+    "aidial_router": "routers",
+    "aidial_package": "packages",
 }
 STATES = {}  # format -> applied state, filled by the `applied` fixture
 # `reference` (provider 0.3.2) is a UUID Core generates each time it creates an

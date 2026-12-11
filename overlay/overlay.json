@@ -295,6 +295,18 @@
         "presentAs": "the aidial_alias resource requires `present_as`; Core accepts an alias without it, so this follows the provider",
         "target": "the aidial_alias resource requires `target_path`, which comes from `target.path`; Core accepts an alias without a target, so this follows the provider (`path` is required inside `target` for the same reason, the AliasTarget fix in `defs`)"
       }
+    },
+    "Router": {
+      "required": [],
+      "reasons": {}
+    },
+    "Package": {
+      "required": [
+        "deployments"
+      ],
+      "reasons": {
+        "deployments": "the aidial_package resource requires `deployments`; Core's OpenAPI lists no required property and answers 422 to an empty list, so this follows the provider"
+      }
     }
   }
 }

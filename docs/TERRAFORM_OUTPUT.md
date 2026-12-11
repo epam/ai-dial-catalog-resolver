@@ -13,7 +13,7 @@ settings are the global `terraform.schema` and `terraform.linkReferences`.
 
 Some fields name another resource: `catalogSchemaId` (model, application,
 toolset, interceptor), an application's `applicationTypeSchemaId`, the roles
-named by `userRoles` (model, route, application, toolset, interceptor, alias)
+named by `userRoles` (model, route, application, toolset, interceptor, router, alias)
 and a key's `roles` / `role`, and an alias's `target.path`. In `tf`
 and `tf.json` output, such a value becomes a link to the resource this run
 generated for it, so Terraform creates the target first:
@@ -36,8 +36,8 @@ output is unchanged.
 
 - A schema, catalog or application type, is matched by its `$id`, after
   `@{...}` expansion.
-- An alias's `target.path` is `models/<name>`, `applications/<name>` or
-  `toolsets/<name>`; `<name>` matches a resolved deployment by its document name
+- An alias's `target.path` is `models/<name>`, `applications/<name>`,
+  `toolsets/<name>` or `routers/<name>`; `<name>` matches a resolved deployment by its document name
   or its `metadata.path`. The provider takes `target_path` as a plain string, so
   the link is a template, `"models/${aidial_model.gpt.api_name}"` (the same
   string in `tf.json`).

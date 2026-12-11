@@ -775,6 +775,8 @@ def test_every_kind_has_a_core_collection():
         "ToolSet": "toolsets",
         "Interceptor": "interceptors",
         "Translator": "translators",
+        "Router": "routers",
+        "Package": "packages",
         "ApplicationTypeSchema": "schemas",
         "Alias": "aliases",
     }
