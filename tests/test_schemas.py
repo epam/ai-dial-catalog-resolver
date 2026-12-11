@@ -47,6 +47,11 @@ KIND_OF = {
     "interceptor": "Interceptor",
     "translator": "Translator",
     "alias": "Alias",
+    "router": "Router",
+    "package": "Package",
+    "policy": "Policy",
+    "policyassignment": "PolicyAssignment",
+    "globalsettings": "GlobalSettings",
     "group": "Group",
 }
 
@@ -72,6 +77,47 @@ def model(**spec):
         model(upstreams=[{"authType": {"type": "CUSTOM_HEADER", "headerName": "X"}}]),
         model(upstreams=[{"authType": "BEARER"}]),
         document("Route", {"upstreams": [{"authType": {"type": "API_KEY"}}]}),
+        # Core 0.51.0
+        model(type="transcription", analyticsSecured=True),
+        model(type="moderation"),
+        document("Interceptor", {"endpoint": "http://i", "analyticsSecured": True}),
+        document(
+            "ToolSet",
+            {"analyticsSecured": False},
+            metadata={"bucket": "b", "path": "x"},
+        ),
+        document(
+            "Application",
+            {
+                "analyticsSecured": True,
+                "resourceDependencies": [
+                    {
+                        "kind": "dial.resourceLink",
+                        "link_id": "l",
+                        "target": {"url": "files/x"},
+                        "access": ["READ"],
+                    }
+                ],
+            },
+            metadata={"bucket": "b", "path": "x"},
+        ),
+        document(
+            "Key",
+            {
+                "key": "k",
+                "project": "p",
+                "roles": ["r"],
+                "budget": {"costObject": "ORG", "policy": "p"},
+            },
+        ),
+        document(
+            "Alias",
+            {
+                "presentAs": "router",
+                "analyticsSecured": True,
+                "target": {"path": "routers/r"},
+            },
+        ),
     ],
 )
 def test_valid_documents(doc):
@@ -211,6 +257,20 @@ def openapi(**defs):
         },
         "Translator": {"type": "object", "properties": {"baseUrl": {"type": "string"}}},
         "Alias": {"type": "object", "properties": {"presentAs": {"type": "string"}}},
+        "Router": {"type": "object", "properties": {"mode": {"type": "string"}}},
+        "Policy": {"type": "object", "properties": {"kind": {"type": "string"}}},
+        "PolicyAssignment": {
+            "type": "object",
+            "properties": {"policy": {"type": "string"}},
+        },
+        "GlobalSettings": {
+            "type": "object",
+            "properties": {"globalInterceptors": {"type": "array"}},
+        },
+        "PolicyPackage": {
+            "type": "object",
+            "properties": {"deployments": {"type": "array"}},
+        },
     }
     return {"components": {"schemas": {**base, **defs}}}
 
@@ -235,6 +295,8 @@ def test_generator_overlay_replaces_definitions_and_owns_required(generated):
         "chat",
         "completion",
         "embedding",
+        "moderation",
+        "transcription",
     ]
     assert model_schema["properties"]["spec"]["required"] == ["type"]
     assert "required" not in generated["role.json"]["properties"]["spec"]
@@ -308,7 +370,16 @@ def test_committed_schemas_match_a_regeneration():
 
 # --- metadata -----------------------------------------------------------------
 
-PLATFORM_KINDS = ("Model", "Role", "Key", "Route", "Interceptor", "Translator")
+PLATFORM_KINDS = (
+    "Model",
+    "Role",
+    "Key",
+    "Route",
+    "Interceptor",
+    "Translator",
+    "Router",
+    "Package",
+)
 VALID_SPECS = {
     "Interceptor": {"endpoint": "http://i"},
     "Translator": {
@@ -320,6 +391,8 @@ VALID_SPECS = {
     "Role": {},
     "Key": {"key": "k", "project": "p", "roles": ["r"]},
     "Route": {"paths": ["/x"], "upstreams": [{"endpoint": "http://u"}]},
+    "Router": {},
+    "Package": {"deployments": ["m"]},
 }
 
 
@@ -453,6 +526,11 @@ def _snake(name):
         ("Interceptor", "aidial_interceptor"),
         ("Translator", "aidial_translator"),
         ("Alias", "aidial_alias"),
+        ("Router", "aidial_router"),
+        ("Package", "aidial_package"),
+        ("Policy", "aidial_policy"),
+        ("PolicyAssignment", "aidial_policy_assignment"),
+        ("GlobalSettings", "aidial_global_settings"),
     ],
 )
 def test_schema_requires_what_the_provider_requires(kind, resource):

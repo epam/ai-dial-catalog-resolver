@@ -966,7 +966,7 @@ def test_print_schema_unknown_kind_lists_the_choices(repo):
     fails(
         repo.run("--print-schema", "catalogschema"),
         "model, role, key, route, application, toolset, interceptor, translator, "
-        "alias, group",
+        "alias, router, package, policy, policyassignment, globalsettings, group",
     )
 
 

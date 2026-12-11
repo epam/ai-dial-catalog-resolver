@@ -1,0 +1,12 @@
+kind: PolicyAssignment
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-policy-assignment
+metadata:
+  path: ORG/local-assignment
+spec:
+  policy: local-policy
+  description: Applies to every request
+  subject:
+    - function: "TRUE"
+      source: user.sub
+      targets: []

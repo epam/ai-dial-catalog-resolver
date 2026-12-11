@@ -52,7 +52,7 @@ class TerraformError(Exception):
 # fixture is its schema export (tests/refresh_provider_schema.sh), and a test
 # keeps this constant in step with tests/fixtures/provider-schema.meta.json.
 PROVIDER_SOURCE = "epam/aidial"
-PROVIDER_VERSION = "0.3.7"
+PROVIDER_VERSION = "0.3.10"
 MODEL_RESOURCE = kinds.MODEL_RESOURCE
 ROLE_RESOURCE = kinds.ROLE_RESOURCE
 
@@ -73,7 +73,13 @@ ONE_LEVEL_OPAQUE = {"interfaces"}
 CONDITIONAL_PRICE_KEYS = {"if_true", "if_false"}
 
 # spec.type is free-form lowercase in the catalog; the provider takes an enum.
-TYPE_ENUM = {"chat": "CHAT", "completion": "COMPLETION", "embedding": "EMBEDDING"}
+TYPE_ENUM = {
+    "chat": "CHAT",
+    "completion": "COMPLETION",
+    "embedding": "EMBEDDING",
+    "moderation": "MODERATION",
+    "transcription": "TRANSCRIPTION",
+}
 
 _CAMEL_BOUNDARY = re.compile(r"(?<!^)(?=[A-Z])")
 _LABEL_ILLEGAL = re.compile(r"[^0-9A-Za-z_]+")
@@ -596,6 +602,12 @@ def _model_body(body, resource_id):
         body["type"] = TYPE_ENUM[given.lower()]
 
 
+def _derived_body(body, resource_id):
+    """Core derives a policy's or assignment's `id` and cost object from its path."""
+    for key in ("id", "cost_object"):
+        body.pop(key, None)
+
+
 def _role_body(body, resource_id):
     """Wrap each model's limits and each application's share counters so they
     render as jsonencode({...}) in HCL: the provider takes both as maps of
@@ -683,7 +695,12 @@ def _prepare_spec(spec, kind=None, resource_id=None):
 
 
 # What each kind does to the converted spec before it is written, by Kind.name.
-_BODY_HOOKS = {"Model": _model_body, "Role": _role_body}
+_BODY_HOOKS = {
+    "Model": _model_body,
+    "Role": _role_body,
+    "Policy": _derived_body,
+    "PolicyAssignment": _derived_body,
+}
 
 
 def build_attributes(
@@ -695,7 +712,9 @@ def build_attributes(
     links=None,
 ):
     """The full attribute map for one resource, meta fields first."""
-    attributes = {"bucket": metadata["bucket"], "path": metadata["path"]}
+    attributes = {"bucket": metadata["bucket"]}
+    if kind.fixed_path is None:
+        attributes["path"] = metadata["path"]
 
     if kind.schema_spec:
         # The spec is the JSON Schema: written whole, its keys (`$id`, property

@@ -2,7 +2,8 @@
 
 The resolver ships JSON Schemas (draft 2020-12) for the authoring documents of
 `Model`, `Role`, `Key`, `Route`, `Application`, `ToolSet`, `Interceptor`,
-`Translator` and `Alias`, and for the `Group` envelope. Print one with
+`Translator`, `Alias`, `Router`, `Package`, `Policy`, `PolicyAssignment` and `GlobalSettings`, and
+for the `Group` envelope. Print one with
 `ai-dial-catalog-resolver --print-schema model`, for example to point an editor at it
 (`# yaml-language-server: $schema=...`).
 
@@ -35,8 +36,9 @@ What the schemas check, and what they do not:
   properties the resolver requires: `type` for a Model (the Terraform provider
   needs it), `key`, `project` and `role` or `roles` for a Key, `endpoint` for an
   Interceptor, `baseUrl`, `in` and `out` for a Translator, and `presentAs` and
-  `target` (with a `path`) for an Alias. An Application and a ToolSet require
-  nothing in `spec`.
+  `target` (with a `path`) for an Alias, `deployments` for a Package, `kind`, `quantity`, `per`, `object` and `cost` for a
+  Policy, and `policy` for a PolicyAssignment. An Application, a ToolSet, a Router and
+  GlobalSettings require nothing in `spec`.
 - `features`, `defaults`, `defaultHeaders` and `extraData` (and
   `secretExtraData`) are open mappings at any depth.
 - Wherever a scalar is expected an `@{...}` reference is accepted too, and any
@@ -74,7 +76,7 @@ which Core also accepts). To move to a
 new Core release:
 
 ```bash
-.venv/bin/python tools/gen_schemas.py --core-version 0.50.9
+.venv/bin/python tools/gen_schemas.py --core-version 0.51.0
 ```
 
 The command fetches that release's `docs/open_api_core.yaml` (cached in

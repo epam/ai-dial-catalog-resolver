@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DIAL Policy document",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "metadata"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "catalog.dialx.ai/v1alpha1"
+    },
+    "kind": {
+      "const": "Policy"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "bucket": {
+          "anyOf": [
+            {
+              "enum": [
+                "platform"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            }
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "properties": {
+        "attachedTo": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonNode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "broker": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonNode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolicyAmounts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "costObject": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "harness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonNode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolicyKind"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "object": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolicyObjectSet"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "packages": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonNode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "per": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolicyQuantity"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PolicySubjectRule"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "displayName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "quantity",
+        "per",
+        "object",
+        "cost"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "JsonNode": {
+      "type": "object"
+    },
+    "PolicyAmounts": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "month": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "PolicyKind": {
+      "type": "string",
+      "enum": [
+        "budget",
+        "cap"
+      ]
+    },
+    "PolicyObjectSet": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "PolicyQuantity": {
+      "type": "string",
+      "enum": [
+        "cost",
+        "tokens",
+        "requests"
+      ]
+    },
+    "PolicySubjectRule": {
+      "type": "object",
+      "properties": {
+        "function": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolicySubjectRuleFunction"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targets": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "PolicySubjectRuleFunction": {
+      "type": "string",
+      "enum": [
+        "TRUE",
+        "FALSE",
+        "EQUAL",
+        "CONTAIN",
+        "REGEX"
+      ]
+    }
+  }
+}

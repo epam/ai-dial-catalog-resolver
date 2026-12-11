@@ -1,7 +1,7 @@
 # Tests
 
 ```bash
-.venv/bin/python -m pytest tests/          # ~770 tests, ~2 min (make test adds coverage)
+.venv/bin/python -m pytest tests/          # ~830 tests, ~2 min (make test adds coverage)
 ```
 
 | | |
@@ -9,6 +9,8 @@
 | `tests/test_resolve.py` | unit tests for merge, selectors, templating, YAML semantics |
 | `tests/test_kinds.py` | the kind registry, the Role checks and the reference registry |
 | `tests/test_links.py` | links between resources: the name index, HCL and Terraform JSON output, literal fallback, the setting, cycles |
+| `tests/test_router_package.py` | the Router and Package kinds: lint, placement, Terraform output, links |
+| `tests/test_policy_kinds.py` | Policy, PolicyAssignment and GlobalSettings: the path rule, lint, Terraform output, links, apply order and the `Settings` batch name |
 | `tests/test_resources.py` | documents, selection, layering, output and schema validation, through the CLI |
 | `tests/test_schemas.py` | the generated schemas, the generator, and the pins that keep them in step with Core |
 | `tests/test_image.py` | the Dockerfile builds and installs the package and runs the console script; dev-only directories stay out of the image |

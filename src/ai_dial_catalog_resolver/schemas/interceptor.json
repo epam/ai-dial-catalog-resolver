@@ -364,6 +364,20 @@
               "type": "null"
             }
           ]
+        },
+        "analyticsSecured": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -407,6 +421,10 @@
           "anyOf": [
             {
               "$ref": "#/$defs/TranslatorRef"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
             },
             {
               "type": "null"
@@ -528,42 +546,20 @@
             }
           ]
         }
-      }
+      },
+      "required": [
+        "out"
+      ]
     },
     "TranslatorRef": {
-      "type": "object",
-      "properties": {
-        "definition": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Translator"
-            },
-            {
-              "type": "null"
-            }
-          ]
+      "oneOf": [
+        {
+          "type": "string"
         },
-        "name": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "inline": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Translator"
-            },
-            {
-              "type": "null"
-            }
-          ]
+        {
+          "$ref": "#/$defs/Translator"
         }
-      }
+      ]
     }
   }
 }

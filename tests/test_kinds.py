@@ -104,6 +104,11 @@ CORE_ONLY = {
     "ToolSet": "toolsets",
     "Interceptor": "interceptors",
     "Translator": "translators",
+    "Router": "routers",
+    "Package": "packages",
+    "Policy": "policies",
+    "PolicyAssignment": "policyAssignments",
+    "GlobalSettings": "globalSettings",
 }
 
 
@@ -113,6 +118,11 @@ RESOURCES = {
     "Interceptor": "aidial_interceptor",
     "Translator": "aidial_translator",
     "Alias": "aidial_alias",
+    "Router": "aidial_router",
+    "Package": "aidial_package",
+    "Policy": "aidial_policy",
+    "PolicyAssignment": "aidial_policy_assignment",
+    "GlobalSettings": "aidial_global_settings",
 }
 
 
@@ -302,5 +312,11 @@ def test_application_runs_somewhere_or_uses_a_type_schema(spec, messages):
     assert len(found) == messages
 
 
-def test_only_application_has_a_lint():
-    assert [kind.name for kind in kinds.KINDS if kind.lint] == ["Application"]
+def test_only_these_kinds_have_a_lint():
+    assert [kind.name for kind in kinds.KINDS if kind.lint] == [
+        "Application",
+        "Router",
+        "Package",
+        "Policy",
+        "PolicyAssignment",
+    ]
