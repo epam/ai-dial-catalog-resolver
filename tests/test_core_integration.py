@@ -70,6 +70,9 @@ REST_SEGMENT = {
     "aidial_alias": "aliases",
     "aidial_router": "routers",
     "aidial_package": "packages",
+    "aidial_policy": "policies",
+    "aidial_policy_assignment": "policy_assignments",
+    "aidial_global_settings": "settings",
 }
 STATES = {}  # format -> applied state, filled by the `applied` fixture
 # `reference` (provider 0.3.2) is a UUID Core generates each time it creates an
@@ -231,7 +234,8 @@ def state_values(workdir, env):
     shown = json.loads(run(["terraform", "show", "-json"], workdir, env).stdout)
     resources = shown.get("values", {}).get("root_module", {}).get("resources", [])
     return {
-        (r["type"], r["values"]["bucket"], r["values"]["path"]): {
+        # global settings have no `path`: Core's is always `global`
+        (r["type"], r["values"]["bucket"], r["values"].get("path", "global")): {
             k: v for k, v in r["values"].items() if k not in VOLATILE
         }
         for r in resources

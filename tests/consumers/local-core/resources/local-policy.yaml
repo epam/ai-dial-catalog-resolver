@@ -1,0 +1,15 @@
+kind: Policy
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-policy
+metadata:
+  path: local-policy
+spec:
+  kind: budget
+  quantity: cost
+  per: []
+  priority: 1
+  object:
+    - "@local-package"
+  cost:
+    day: 10
+    month: 100

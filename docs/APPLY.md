@@ -41,7 +41,8 @@ ai-dial-catalog-resolver --config dev.yaml --apply
 - **Dependency order.** A resource follows the resources of the run it refers
   to: roles before the keys, models and routes that name them, a catalog schema
   before the models that use its `$id`. Otherwise the order is CatalogSchema,
-  Role, Key, Model, Route, the other kinds, then by name. A reference cycle is
+  Role, Key, Model, Route, the other kinds, then by name. A package comes before
+  the policy that lists it and a policy before the assignments that name it. A reference cycle is
   an error; a reference to something not in the run is not checked.
 - **Failures.** A failed push does not stop independent resources; everything
   that depends on it, directly or not, is skipped. The run prints what was

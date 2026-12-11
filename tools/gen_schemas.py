@@ -62,6 +62,9 @@ CORE_KINDS = (
     "Alias",
     "Router",
     "Package",
+    "Policy",
+    "PolicyAssignment",
+    "GlobalSettings",
 )
 # The Core definition behind a kind whose name differs from it.
 DEFINITIONS = {"Package": "PolicyPackage"}
@@ -230,7 +233,11 @@ def metadata_node(kind):
             },
         }
     bucket = {"type": "string", "minLength": 1}
+    path = {"type": "string", "minLength": 1}
     required = ["path"]
+    if rule.fixed_path is not None:
+        path = {"anyOf": [{"enum": [rule.fixed_path]}, REFERENCE]}
+        required = []
     if rule.buckets is not None:
         bucket = {"anyOf": [{"enum": list(rule.buckets)}, REFERENCE]}
     else:
@@ -238,7 +245,7 @@ def metadata_node(kind):
     return {
         "type": "object",
         "required": required,
-        "properties": {"bucket": bucket, "path": {"type": "string", "minLength": 1}},
+        "properties": {"bucket": bucket, "path": path},
     }
 
 

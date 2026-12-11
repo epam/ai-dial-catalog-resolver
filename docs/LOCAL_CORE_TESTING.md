@@ -56,7 +56,7 @@ the same variable locally (see "Trying another catalog or ref").
 
 | Consumer | Purpose | Resolves to |
 | --- | --- | --- |
-| `local-core` | Baseline. Two catalog models by `names`; standalone role, key, route, application, toolset, interceptor, translator and alias. | 2 models, 1 role, 1 key, 1 route, 1 application, 1 toolset, 1 interceptor, 1 translator, 1 alias |
+| `local-core` | Baseline. Two catalog models by `names`; standalone role, key, route, application, toolset, interceptor, translator, alias, router, package, policy, policy assignment and global settings. | 2 models, 1 role, 1 key, 1 route, 1 application, 1 toolset, 1 interceptor, 1 translator, 1 alias, 1 router, 1 package, 1 policy, 1 policy assignment, 1 global settings |
 | `selected` | Selection and layering: selectors with `&&`, `\|\|`, `!=`; `names`; `exclude`; a group adding upstreams; an override (including a `null` deleting a key); standalone model, roles, keys, routes and catalog schema. | 4 models, 2 roles, 2 keys, 2 routes, 1 catalog schema |
 
 The json/yaml-only kinds (Application, ToolSet, Interceptor, Translator, ApplicationTypeSchema) cannot be

@@ -49,6 +49,9 @@ KIND_OF = {
     "alias": "Alias",
     "router": "Router",
     "package": "Package",
+    "policy": "Policy",
+    "policyassignment": "PolicyAssignment",
+    "globalsettings": "GlobalSettings",
     "group": "Group",
 }
 
@@ -255,6 +258,15 @@ def openapi(**defs):
         "Translator": {"type": "object", "properties": {"baseUrl": {"type": "string"}}},
         "Alias": {"type": "object", "properties": {"presentAs": {"type": "string"}}},
         "Router": {"type": "object", "properties": {"mode": {"type": "string"}}},
+        "Policy": {"type": "object", "properties": {"kind": {"type": "string"}}},
+        "PolicyAssignment": {
+            "type": "object",
+            "properties": {"policy": {"type": "string"}},
+        },
+        "GlobalSettings": {
+            "type": "object",
+            "properties": {"globalInterceptors": {"type": "array"}},
+        },
         "PolicyPackage": {
             "type": "object",
             "properties": {"deployments": {"type": "array"}},
@@ -516,6 +528,9 @@ def _snake(name):
         ("Alias", "aidial_alias"),
         ("Router", "aidial_router"),
         ("Package", "aidial_package"),
+        ("Policy", "aidial_policy"),
+        ("PolicyAssignment", "aidial_policy_assignment"),
+        ("GlobalSettings", "aidial_global_settings"),
     ],
 )
 def test_schema_requires_what_the_provider_requires(kind, resource):

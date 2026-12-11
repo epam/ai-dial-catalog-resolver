@@ -47,8 +47,9 @@ __all__ = [
 # registry order. Roles and schemas lead because other kinds refer to them.
 TIERS = ("CatalogSchema", "Role", "Key", "Model", "Route")
 
-# Core's admin manifest names the kind ApplicationTypeSchema `Schema`.
-MANIFEST_KINDS = {"ApplicationTypeSchema": "Schema"}
+# Core's admin manifest names ApplicationTypeSchema `Schema` and GlobalSettings
+# `Settings`.
+MANIFEST_KINDS = {"ApplicationTypeSchema": "Schema", "GlobalSettings": "Settings"}
 
 RETRIES = 3
 RETRY_STATUSES = frozenset({502, 503, 504})

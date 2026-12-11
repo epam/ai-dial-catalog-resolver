@@ -41,6 +41,10 @@ output is unchanged.
   or its `metadata.path`. The provider takes `target_path` as a plain string, so
   the link is a template, `"models/${aidial_model.gpt.api_name}"` (the same
   string in `tf.json`).
+- A package is matched by `@<path>`, the form a policy's `object` uses, and links
+  to its `reference` attribute. A policy is matched by its document name or
+  `metadata.path` (an assignment's `policy`), and an assignment by its path (a
+  cap's `attached_to`); both link to `path`.
 - A role is matched by its document name (`user`) or by the name Core derives
   from its place, `roles/<bucket>/<path>` (`roles/platform/user`).
 - A value that matches nothing in this run stays a string, with no warning: the
@@ -202,3 +206,12 @@ accepts the string form, but only the object form is documented, so prefer it.
 
 A model's `provider` (Core 0.50.2) is written as `provider_name` in `tf` and
 `tf.json` (provider 0.3.3); `json` and `yaml` keep `provider`.
+
+Core 0.51.0 and provider 0.3.10 add, on existing kinds: `analyticsSecured`
+(Model, Interceptor, ToolSet, Application, Alias; written as `analytics_secured`),
+an Application's `resourceDependencies`, a Key's `budget` (`costObject`,
+`policy`; the policy must already exist in Core) and an Alias that targets
+`routers/<name>` with `presentAs: router`. A model `type` of `moderation` or
+`transcription` is written as `MODERATION` or `TRANSCRIPTION`. These attributes
+need Core 0.51.0 or newer; against an older Core the apply fails with Core's own
+"unrecognized field" error, and documents that do not use them are unchanged.

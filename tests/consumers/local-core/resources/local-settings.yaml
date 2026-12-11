@@ -1,0 +1,5 @@
+kind: GlobalSettings
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-settings
+spec:
+  retriableErrorCodes: [429, 503]

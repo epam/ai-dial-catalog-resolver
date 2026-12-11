@@ -29,6 +29,9 @@ NAMES = (
     "alias",
     "router",
     "package",
+    "policy",
+    "policyassignment",
+    "globalsettings",
     "group",
 )
 

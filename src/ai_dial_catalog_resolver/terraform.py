@@ -602,6 +602,12 @@ def _model_body(body, resource_id):
         body["type"] = TYPE_ENUM[given.lower()]
 
 
+def _derived_body(body, resource_id):
+    """Core derives a policy's or assignment's `id` and cost object from its path."""
+    for key in ("id", "cost_object"):
+        body.pop(key, None)
+
+
 def _role_body(body, resource_id):
     """Wrap each model's limits and each application's share counters so they
     render as jsonencode({...}) in HCL: the provider takes both as maps of
@@ -692,6 +698,8 @@ def _prepare_spec(spec, kind=None, resource_id=None):
 _BODY_HOOKS = {
     "Model": _model_body,
     "Role": _role_body,
+    "Policy": _derived_body,
+    "PolicyAssignment": _derived_body,
 }
 
 
@@ -704,7 +712,9 @@ def build_attributes(
     links=None,
 ):
     """The full attribute map for one resource, meta fields first."""
-    attributes = {"bucket": metadata["bucket"], "path": metadata["path"]}
+    attributes = {"bucket": metadata["bucket"]}
+    if kind.fixed_path is None:
+        attributes["path"] = metadata["path"]
 
     if kind.schema_spec:
         # The spec is the JSON Schema: written whole, its keys (`$id`, property

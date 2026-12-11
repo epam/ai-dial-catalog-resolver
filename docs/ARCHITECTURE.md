@@ -122,7 +122,7 @@ Terraform settings of each kind fall back to that kind's entry in
 | Catalog | `catalog.location`, `ref`, `path`, `source`, `tokenEnv` | See the [catalog-source spec](../openspec/specs/catalog-source/spec.md) |
 | Paths | `groupsPath`, `resourcesPath` | Defaults `groups/` and `resources/`; `resourcesPath` is a directory or a list layered in order |
 | Output | `output.path`, `output.format` | Defaults `resolved/` and `json`; `-f` wins over `output.format` |
-| Per kind | `resources.<section>.include`, `exclude`, `groups`, `terraform` | `<section>` is the kind's section from `KINDS` (`models`, `roles`, `catalogSchemas`, `keys`, `routes`, `applications`, `toolsets`, `interceptors`, `translators`, `applicationTypeSchemas`) |
+| Per kind | `resources.<section>.include`, `exclude`, `groups`, `terraform` | `<section>` is the kind's section from `KINDS` (`models`, `roles`, `catalogSchemas`, `keys`, `routes`, `applications`, `toolsets`, `interceptors`, `translators`, `applicationTypeSchemas`, `aliases`, `routers`, `packages`, `policies`, `policyAssignments`, `globalSettings`) |
 | Terraform | `terraform.schema`, `terraform.linkReferences` | The only global Terraform settings; used by `tf` / `tf.json` only |
 | Apply | `apply.enabled`, `url`, `apiKey` or `bearerToken`, `timeout`, `insecure` | Off by default; exactly one credential, as an `@{env.NAME}` reference only. See section 4.11 |
 
@@ -365,7 +365,7 @@ JSON/YAML (the pinned Core version) and Terraform (the pinned `epam/aidial`
 provider version), whose parameters are snake_case where the schemas are camelCase.
 Bump or regenerate with both in view. The schemas are generated, not hand-written:
 `tools/gen_schemas.py` takes `Model`, `Role`, `Key`, `Route`, `Application`,
-`ToolSet`, `Interceptor`, `Translator` and `Alias` from the Core
+`ToolSet`, `Interceptor`, `Translator`, `Alias`, `Router`, `Package`, `Policy`, `PolicyAssignment` and `GlobalSettings` from the Core
 OpenAPI of the version in `schemas/meta.json`, replaces the definitions
 `overlay/overlay.json` corrects, adds the properties a kind's overlay `properties` list (Application's camelCase `externalServices`, `allowUserExternalServices`), opens the data keys (`features`, `defaults`,
 `defaultHeaders`, `extraData`, `secretExtraData`), and relaxes every value to
@@ -430,7 +430,7 @@ Specified in [core-apply](../openspec/specs/core-apply/spec.md).
 flowchart LR
     resolve["resolve.py<br/>CLI, config, pipeline,<br/>selection, merge, references"]
     schemas["schemas.py<br/>load, check and print<br/>the generated JSON Schemas"]
-    kinds["kinds.py<br/>kind registry:<br/>Model, Role, CatalogSchema, Key, Route,<br/>Application, ToolSet, Interceptor,<br/>Translator, ApplicationTypeSchema"]
+    kinds["kinds.py<br/>kind registry:<br/>Model, Role, CatalogSchema, Key, Route,<br/>Application, ToolSet, Interceptor,<br/>Translator, Alias, Router, Package,<br/>Policy, PolicyAssignment, GlobalSettings,<br/>ApplicationTypeSchema"]
     catalog["catalog_source.py<br/>local / git / archive,<br/>auth, safe download"]
     terraform["terraform.py<br/>HCL and tf.json renderers,<br/>name rules, ProviderSchema"]
     apply["apply.py<br/>order and push to Core<br/>(testing only)"]

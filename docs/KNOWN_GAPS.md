@@ -36,6 +36,14 @@
   `Unknown kind: Alias`, so `--apply` pushes aliases only through the
   per-resource `PUT`. A new kind is a registry entry in `kinds.py`; see
   [docs/ARCHITECTURE.md](ARCHITECTURE.md).
+- **Plugin has no support.** Core 0.51.0 has a Plugin resource, but the provider
+  (0.3.10) has no resource for it, and the schemas are valid only if both output
+  paths accept them.
+- **Router, Package, Policy, PolicyAssignment and GlobalSettings are preview APIs.**
+  Core 0.51.0 marks their endpoints
+  `x-preview` and the provider (0.3.10) says they may change, so a resolver
+  release can follow with a breaking change. They need Core 0.51.0 or newer;
+  against an older Core the apply fails with Core's own error.
 - **Apply is for testing.** The `integration-jwt` job of the Core integration workflow checks the bearer
   path against a throwaway Core that verifies GitHub Actions OIDC tokens, and blocks the pull request when it fails (it
   is skipped for fork and Dependabot pull requests, which get no OIDC token). Apply has no remote deletion, no rollback and no drift

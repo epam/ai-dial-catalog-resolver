@@ -202,6 +202,19 @@
           "$ref": "#/$defs/ExternalServiceAuthSettingsCamel"
         }
       }
+    },
+    "PolicyObjectSet": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
     }
   },
   "kinds": {
@@ -307,6 +320,34 @@
       "reasons": {
         "deployments": "the aidial_package resource requires `deployments`; Core's OpenAPI lists no required property and answers 422 to an empty list, so this follows the provider"
       }
+    },
+    "Policy": {
+      "required": [
+        "kind",
+        "quantity",
+        "per",
+        "object",
+        "cost"
+      ],
+      "reasons": {
+        "kind": "the aidial_policy resource requires `kind`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider",
+        "quantity": "the aidial_policy resource requires `quantity`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider",
+        "per": "the aidial_policy resource requires `per`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider",
+        "object": "the aidial_policy resource requires `object`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider",
+        "cost": "the aidial_policy resource requires `cost`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider"
+      }
+    },
+    "PolicyAssignment": {
+      "required": [
+        "policy"
+      ],
+      "reasons": {
+        "policy": "the aidial_policy_assignment resource requires `policy`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider"
+      }
+    },
+    "GlobalSettings": {
+      "required": [],
+      "reasons": {}
     }
   }
 }

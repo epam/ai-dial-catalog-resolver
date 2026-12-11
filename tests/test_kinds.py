@@ -106,6 +106,9 @@ CORE_ONLY = {
     "Translator": "translators",
     "Router": "routers",
     "Package": "packages",
+    "Policy": "policies",
+    "PolicyAssignment": "policyAssignments",
+    "GlobalSettings": "globalSettings",
 }
 
 
@@ -117,6 +120,9 @@ RESOURCES = {
     "Alias": "aidial_alias",
     "Router": "aidial_router",
     "Package": "aidial_package",
+    "Policy": "aidial_policy",
+    "PolicyAssignment": "aidial_policy_assignment",
+    "GlobalSettings": "aidial_global_settings",
 }
 
 
@@ -311,4 +317,6 @@ def test_only_these_kinds_have_a_lint():
         "Application",
         "Router",
         "Package",
+        "Policy",
+        "PolicyAssignment",
     ]
