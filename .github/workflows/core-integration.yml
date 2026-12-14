@@ -5,6 +5,14 @@ name: Core integration
 
 on:
   workflow_call:
+    inputs:
+      terraform-integration:
+        type: boolean
+        # TEMPORARILY false: the Terraform Registry lists epam/aidial only up to 0.3.7, so
+        # `terraform init` fails for 0.3.10. Set to true to run the job again.
+        default: false
+        description: >-
+          Run the Terraform apply job (the `integration` job). Used by pr.yml and release.yml.
 
 permissions:
   contents: read
@@ -18,6 +26,7 @@ jobs:
   # Runs the Core integration tests (tests/test_core_integration.py): resolve as tf.json and
   # tf, apply to the Core of dial-core/ with the epam/aidial provider, read back, destroy.
   integration:
+    if: inputs.terraform-integration
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
