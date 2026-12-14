@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DIAL PolicyAssignment document",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "metadata"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "catalog.dialx.ai/v1alpha1"
+    },
+    "kind": {
+      "const": "PolicyAssignment"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "bucket": {
+          "anyOf": [
+            {
+              "enum": [
+                "platform"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            }
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "properties": {
+        "costObject": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expiresAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PolicySubjectRule"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ticket": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attachedTo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "displayName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "policy"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "PolicySubjectRule": {
+      "type": "object",
+      "properties": {
+        "function": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolicySubjectRuleFunction"
+            },
+            {
+              "type": "string",
+              "pattern": "@\\{"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targets": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "PolicySubjectRuleFunction": {
+      "type": "string",
+      "enum": [
+        "TRUE",
+        "FALSE",
+        "EQUAL",
+        "CONTAIN",
+        "REGEX"
+      ]
+    }
+  }
+}

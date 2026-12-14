@@ -36,6 +36,13 @@
           "version": 0,
           "block": {
             "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the alias are secured. Needs DIAL Core 0.51.0 or newer (older versions answer 400). DIAL Core leaves it unset when you do not set it.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
               "api_name": {
                 "type": "string",
                 "description": "Canonical alias name returned by the DIAL API.",
@@ -108,13 +115,13 @@
               },
               "present_as": {
                 "type": "string",
-                "description": "What the alias is shown as: `model`, `application` or `toolset`. An alias shown as a toolset must point at a toolset; one shown as a model or application cannot point at a toolset.",
+                "description": "What the alias is shown as: `model`, `application`, `toolset` or `router`; `router` needs DIAL Core 0.51.0 or newer. An alias shown as a toolset must point at a toolset; one shown as a model or application cannot point at a toolset.",
                 "description_kind": "plain",
                 "required": true
               },
               "target_path": {
                 "type": "string",
-                "description": "The deployment the alias points at: `models/<name>`, `applications/<name>` or `toolsets/<name>`. DIAL Core does not check that the target exists.",
+                "description": "The deployment the alias points at: `models/<name>`, `applications/<name>`, `toolsets/<name>` or `routers/<name>`. DIAL Core does not check that the target exists.",
                 "description_kind": "plain",
                 "required": true
               },
@@ -141,6 +148,13 @@
                 "description": "Allow users to add their own external services to the application.",
                 "description_kind": "plain",
                 "optional": true
+              },
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the application are secured. Needs DIAL Core 0.51.0 or newer (older versions answer 400). DIAL Core leaves it unset when you do not set it.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
               },
               "api_name": {
                 "type": "string",
@@ -715,6 +729,58 @@
                 "optional": true,
                 "computed": true
               },
+              "resource_dependencies": {
+                "nested_type": {
+                  "attributes": {
+                    "access": {
+                      "type": [
+                        "set",
+                        "string"
+                      ],
+                      "description": "Access the dependency requests: `READ` and/or `WRITE`.",
+                      "description_kind": "plain",
+                      "required": true
+                    },
+                    "delegate": {
+                      "type": "bool",
+                      "description": "Whether the dependency is delegated. Defaults to false. DIAL Core accepts a delegated dependency only with `READ` access, not required, and an `applications/...` target.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "Descriptor kind. Must be `dial.resourceLink`, which is also the default.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "link_id": {
+                      "type": "string",
+                      "description": "Identity of this entry within the application's declaration. It must be unique.",
+                      "description_kind": "plain",
+                      "required": true
+                    },
+                    "required": {
+                      "type": "bool",
+                      "description": "When true, an unresolvable or unconsented dependency fails the call with 403. When false, which is the default, the dependency degrades silently. DIAL Core rejects `true` together with `delegate`.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "target_url": {
+                      "type": "string",
+                      "description": "DIAL resource URL: `<type>/<bucket>/<path>` for a concrete bucket, or `<type>/{current-user}/<path>` for the calling user's own bucket.",
+                      "description_kind": "plain",
+                      "required": true
+                    }
+                  },
+                  "nesting_mode": "list"
+                },
+                "description": "Resources the application asks DIAL Core to grant it when a request starts. Needs DIAL Core 0.51.0 or newer: older versions answer 400. A dependency is a request, not a grant: Core checks the initiator's reach and the required consent per request.",
+                "description_kind": "plain",
+                "optional": true
+              },
               "responses_defaults": {
                 "type": "dynamic",
                 "description": "Default request parameters for Responses API requests (free-form object, sent to DIAL as-is).",
@@ -1029,10 +1095,172 @@
             "description_kind": "markdown"
           }
         },
+        "aidial_global_settings": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "analytics": {
+                "nested_type": {
+                  "attributes": {
+                    "secured_subject": {
+                      "nested_type": {
+                        "attributes": {
+                          "function": {
+                            "type": "string",
+                            "description": "Rule function: `TRUE`, `FALSE`, `EQUAL`, `CONTAIN` or `REGEX`.",
+                            "description_kind": "plain",
+                            "required": true
+                          },
+                          "source": {
+                            "type": "string",
+                            "description": "Claim or attribute the rule reads.",
+                            "description_kind": "plain",
+                            "required": true
+                          },
+                          "targets": {
+                            "type": [
+                              "list",
+                              "string"
+                            ],
+                            "description": "Values the source is compared with. DIAL Core requires at least one for `EQUAL`, `CONTAIN` and `REGEX`; the provider does not check that.",
+                            "description_kind": "plain",
+                            "optional": true
+                          }
+                        },
+                        "nesting_mode": "list"
+                      },
+                      "description": "Rules selecting the subjects whose analytics records are secured. DIAL Core defaults to none.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "Analytics settings.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "bucket": {
+                "type": "string",
+                "description": "Target DIAL bucket. Must be \"platform\". The path is always `global`.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "global_interceptors": {
+                "type": [
+                  "list",
+                  "string"
+                ],
+                "description": "Names of interceptors applied to every request, in order. DIAL Core defaults to none.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Resource identifier in the form <bucket>/global.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "rate_limit_schedule": {
+                "nested_type": {
+                  "attributes": {
+                    "reset_time": {
+                      "type": "string",
+                      "description": "Time of day of the reset (for example `00:00`).",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "IANA timezone id of the reset (for example `UTC` or `Europe/Warsaw`).",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "week_start_day": {
+                      "type": "string",
+                      "description": "First day of the week: one of `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat`, `Sun`.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "When and in which timezone DIAL Core resets rate limits. DIAL Core defaults to `00:00` in `UTC`, with weeks starting on `Mon`.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "retriable_error_codes": {
+                "type": [
+                  "set",
+                  "number"
+                ],
+                "description": "HTTP status codes of upstream responses that DIAL Core retries. DIAL Core defaults to none.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "spending_limits": {
+                "nested_type": {
+                  "attributes": {
+                    "auto_budget_selection": {
+                      "type": "bool",
+                      "description": "Whether DIAL Core selects a budget automatically.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "budget_mandatory": {
+                      "type": "bool",
+                      "description": "Whether a request must name a budget.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "default_cost_object": {
+                      "type": "string",
+                      "description": "Cost object used when a request names none.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "mode": {
+                      "type": "string",
+                      "description": "Enforcement mode: `off`, `shadow` or `enforce`.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "Spending-limit enforcement. DIAL Core defaults to mode `off`, cost object `ORG`, automatic budget selection on and no mandatory budget.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              }
+            },
+            "description": "Manages the DIAL Core global settings (`PUT /v1/settings/{bucket}/global`): a singleton document with Core-wide settings. There is one per bucket, so only one `aidial_global_settings` should exist. **Preview:** the DIAL Core settings API is a preview and may change. DIAL Core fills in a default for every setting that is not sent, and the defaults are read back into state. A PUT replaces the whole document, so settings this resource does not model are dropped on the next apply, and `terraform destroy` deletes the document.",
+            "description_kind": "markdown"
+          }
+        },
         "aidial_interceptor": {
           "version": 0,
           "block": {
             "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the interceptor are secured. Needs DIAL Core 0.51.0 or newer (older versions answer 400). DIAL Core leaves it unset when you do not set it.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
               "api_name": {
                 "type": "string",
                 "description": "Canonical interceptor name returned by the DIAL API.",
@@ -1466,6 +1694,28 @@
                 "description_kind": "plain",
                 "required": true
               },
+              "budget": {
+                "nested_type": {
+                  "attributes": {
+                    "cost_object": {
+                      "type": "string",
+                      "description": "Cost object the key's calls are charged to.",
+                      "description_kind": "plain",
+                      "required": true
+                    },
+                    "policy": {
+                      "type": "string",
+                      "description": "Name of an existing budget policy applied to the key. DIAL Core rejects a policy that does not exist.",
+                      "description_kind": "plain",
+                      "required": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "Budget the key is charged to. Needs DIAL Core 0.51.0 or newer. DIAL Core rejects a budget that lacks `cost_object` or `policy`.",
+                "description_kind": "plain",
+                "optional": true
+              },
               "id": {
                 "type": "string",
                 "description_kind": "plain",
@@ -1536,6 +1786,13 @@
           "version": 1,
           "block": {
             "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the model are secured. Needs DIAL Core 0.51.0 or newer (older versions answer 400). DIAL Core leaves it unset when you do not set it.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
               "api_name": {
                 "type": "string",
                 "description": "Canonical model name returned by the DIAL API.",
@@ -2258,7 +2515,7 @@
               },
               "type": {
                 "type": "string",
-                "description": "DIAL model type, for example CHAT.",
+                "description": "DIAL model type: `CHAT`, `COMPLETION`, `EMBEDDING`, `MODERATION` or `TRANSCRIPTION`; the last two need DIAL Core 0.51.0 or newer.",
                 "description_kind": "plain",
                 "required": true
               },
@@ -2363,6 +2620,282 @@
               }
             },
             "description": "Manages a model deployment in DIAL Core (`PUT /v1/models/{bucket}/{path}`).",
+            "description_kind": "markdown"
+          }
+        },
+        "aidial_package": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "bucket": {
+                "type": "string",
+                "description": "Target DIAL bucket. Must be \"platform\".",
+                "description_kind": "plain",
+                "required": true
+              },
+              "deployments": {
+                "type": [
+                  "list",
+                  "string"
+                ],
+                "description": "Names of the deployments in the package. DIAL Core keeps the order and rejects an empty list.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "description": {
+                "type": "string",
+                "description": "Free-form description.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Resource identifier in the form <bucket>/<path>.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "path": {
+                "type": "string",
+                "description": "Package name inside the bucket. DIAL Core accepts letters, digits and `._%:@[]()-`, so it cannot contain `/`.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "reference": {
+                "type": "string",
+                "description": "How a policy refers to the package: `@<path>`. Use it in `aidial_policy.object`.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Manages a package in DIAL Core (`PUT /v1/packages/{bucket}/{path}`): a named group of deployments that a policy can reference as `@<package>` in its `object`. **Preview:** the DIAL Core package API is a preview (added in DIAL Core 0.51.0) and may change. DIAL Core derives the package's name from the path, so `name` is not an attribute. A package cannot be deleted while a policy references it; use `reference` in `aidial_policy.object` so Terraform orders the two.",
+            "description_kind": "markdown"
+          }
+        },
+        "aidial_policy": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "bucket": {
+                "type": "string",
+                "description": "Target DIAL bucket. Must be \"platform\".",
+                "description_kind": "plain",
+                "required": true
+              },
+              "cost": {
+                "nested_type": {
+                  "attributes": {
+                    "day": {
+                      "type": "number",
+                      "description": "Amount per day.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "month": {
+                      "type": "number",
+                      "description": "Amount per month.",
+                      "description_kind": "plain",
+                      "optional": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "The amount per window. Set at least one of `day` and `month`.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "display_name": {
+                "type": "string",
+                "description": "Human-readable name.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Resource identifier in the form <bucket>/<path>.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "kind": {
+                "type": "string",
+                "description": "Policy kind: `budget` (pays for the requests it matches, needs a `priority`) or `cap` (limits spend, has no `priority`).",
+                "description_kind": "plain",
+                "required": true
+              },
+              "object": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Deployments the policy applies to: deployment names, `@<package>` references, or the single element `*` for all. A set, because DIAL Core returns the names sorted. DIAL Core rejects an empty set.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "path": {
+                "type": "string",
+                "description": "Policy path inside the bucket: `<name>`, or `<costObject>/<name>` for a project policy. At most one folder level.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "per": {
+                "type": [
+                  "list",
+                  "string"
+                ],
+                "description": "How the amount is split: `[]` (one amount for everybody), `[\"subject\"]`, `[\"object\"]` or `[\"subject\", \"object\"]`, in that order.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "priority": {
+                "type": "number",
+                "description": "Order in which budgets pay. Required for a `budget` and not allowed for a `cap`. DIAL Core answers 409 when two budgets of a cost object tie.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "quantity": {
+                "type": "string",
+                "description": "What is counted: `cost`, `tokens` or `requests`. DIAL Core 0.51.0 accepts only `cost` for a budget or a cap and answers 422 otherwise; the provider does not check that.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "subject": {
+                "nested_type": {
+                  "attributes": {
+                    "function": {
+                      "type": "string",
+                      "description": "Rule function: `TRUE`, `FALSE`, `EQUAL`, `CONTAIN` or `REGEX`.",
+                      "description_kind": "plain",
+                      "required": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Claim or attribute the rule reads (for example `roles` or `sub`).",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "targets": {
+                      "type": [
+                        "list",
+                        "string"
+                      ],
+                      "description": "Values the source is compared with, in order.",
+                      "description_kind": "plain",
+                      "optional": true
+                    }
+                  },
+                  "nesting_mode": "list"
+                },
+                "description": "Rules selecting the callers the policy applies to. Rules are combined by DIAL Core; to match everybody use `{ source = \"sub\", function = \"TRUE\" }`. DIAL Core rejects an empty list.",
+                "description_kind": "plain",
+                "optional": true
+              }
+            },
+            "description": "Manages a policy in DIAL Core (`PUT /v1/policies/{bucket}/{path}`): a budget or a cap on the spend of a cost object. **Preview:** the DIAL Core policy API is a preview (added in DIAL Core 0.51.0) and may change. A `path` of `<name>` is an organization-wide policy and `<costObject>/<name>` is a project policy of that cost object. DIAL Core derives the policy's `id` and cost object from the path, so neither is an attribute. A policy cannot be deleted while an assignment references it. `broker`, `harness` and `packages` are not supported yet by DIAL Core and are not modelled. An `object` entry of the form `@<package>` refers to a package; create it with `aidial_package` and use its `reference` so Terraform orders the two.",
+            "description_kind": "markdown"
+          }
+        },
+        "aidial_policy_assignment": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "attached_to": {
+                "type": "string",
+                "description": "Path of the budget assignment, `<costObject>/<id>`, that a cap assignment is attached to. DIAL Core checks that it is a budget of the same cost object.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "bucket": {
+                "type": "string",
+                "description": "Target DIAL bucket. Must be \"platform\".",
+                "description_kind": "plain",
+                "required": true
+              },
+              "cost_object": {
+                "type": "string",
+                "description": "The cost object the assignment belongs to: the first part of `path`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "description": {
+                "type": "string",
+                "description": "Free-form description.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "display_name": {
+                "type": "string",
+                "description": "Human-readable name.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "expires_at": {
+                "type": "string",
+                "description": "When the assignment stops applying: an RFC 3339 date-time with an offset, for example `2027-01-01T00:00:00Z`.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Resource identifier in the form <bucket>/<path>.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "path": {
+                "type": "string",
+                "description": "Assignment path inside the bucket: `<costObject>/<id>`, exactly two non-empty parts.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "policy": {
+                "type": "string",
+                "description": "Path of the policy to apply, for example `aidial_policy.budget.path`. The policy must exist; DIAL Core answers 422 otherwise.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "source": {
+                "type": "string",
+                "description": "Where the assignment came from, for example `manual`.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "subject": {
+                "nested_type": {
+                  "attributes": {
+                    "function": {
+                      "type": "string",
+                      "description": "Rule function: `TRUE`, `FALSE`, `EQUAL`, `CONTAIN` or `REGEX`.",
+                      "description_kind": "plain",
+                      "required": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Claim or attribute the rule reads (for example `roles` or `sub`).",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "targets": {
+                      "type": [
+                        "list",
+                        "string"
+                      ],
+                      "description": "Values the source is compared with, in order.",
+                      "description_kind": "plain",
+                      "optional": true
+                    }
+                  },
+                  "nesting_mode": "list"
+                },
+                "description": "Rules selecting the callers the assignment applies to. Needed unless the policy pins its own subject; DIAL Core answers 422 when neither does. DIAL Core rejects an empty list.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "ticket": {
+                "type": "string",
+                "description": "Reference to the ticket that requested the assignment.",
+                "description_kind": "plain",
+                "optional": true
+              }
+            },
+            "description": "Manages a policy assignment in DIAL Core (`PUT /v1/policy_assignments/{bucket}/{path}`): it applies a policy to a cost object, optionally for selected callers and until a date. **Preview:** the DIAL Core policy API is a preview (added in DIAL Core 0.51.0) and may change. The `path` is `<costObject>/<id>`. DIAL Core requires the assignment to carry its cost object, so the provider sends the folder of the `path` as `costObject`. DIAL Core answers 422 when neither the policy nor the assignment pins a `subject`.",
             "description_kind": "markdown"
           }
         },
@@ -2749,6 +3282,538 @@
             "description_kind": "markdown"
           }
         },
+        "aidial_router": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the router are secured. Needs DIAL Core 0.51.0 or newer (older versions answer 400). DIAL Core leaves it unset when you do not set it.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "api_name": {
+                "type": "string",
+                "description": "Canonical router name returned by the DIAL API.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "application_properties": {
+                "type": "dynamic",
+                "description": "Values for the properties of the application type schema (free-form object, sent to DIAL as-is). Required together with `application_type_schema_id`.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "application_type_schema_id": {
+                "type": "string",
+                "description": "URI (`$id`) of the application type schema, for example the `schema_id` of an `aidial_application_type_schema`. DIAL Core accepts it only together with `application_properties` and only for a schema it knows.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "base_url": {
+                "type": "string",
+                "description": "Router-level base URL that completes `interfaces` entries without their own `base_url`.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "bucket": {
+                "type": "string",
+                "description": "Target DIAL bucket. Must be \"platform\".",
+                "description_kind": "plain",
+                "required": true
+              },
+              "catalog_properties": {
+                "type": "dynamic",
+                "description": "Catalog metadata of the router (free-form object, sent as `catalogProperties`).",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "catalog_schema_id": {
+                "type": "string",
+                "description": "URI (`$id`) of the catalog schema describing `catalog_properties`, for example the `schema_id` of an `aidial_catalog_schema`.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "decision": {
+                "nested_type": {
+                  "attributes": {
+                    "body": {
+                      "type": "bool",
+                      "description": "Whether the decision request carries the request body.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "max_decisions": {
+                      "type": "number",
+                      "description": "Maximum number of decisions.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "timeout_ms": {
+                      "type": "number",
+                      "description": "Decision timeout in milliseconds.",
+                      "description_kind": "plain",
+                      "optional": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "Settings of the `decision` mode. The provider does not check them against `mode`; DIAL Core answers 422 when `decision` is set and `mode` is not `decision`.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "default_headers": {
+                "type": [
+                  "map",
+                  "string"
+                ],
+                "description": "Additional headers sent with every request to the router's endpoint.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "defaults": {
+                "type": "dynamic",
+                "description": "Default request parameters (free-form object, sent to DIAL as-is).",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "dependencies": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Deployments the router depends on. DIAL Core defaults to none.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "description": {
+                "type": "string",
+                "description": "Router description.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "description_keywords": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Keywords describing the router. DIAL Core defaults to none.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "display_name": {
+                "type": "string",
+                "description": "Human-readable router name.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "display_version": {
+                "type": "string",
+                "description": "Version shown for the router.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "editor_url": {
+                "type": "string",
+                "description": "URL of the router editor.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "features": {
+                "nested_type": {
+                  "attributes": {
+                    "accessible_by_per_request_key": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "allow_resume": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "assistant_attachments_in_request_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "auto_caching_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "cache_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "configuration_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "consent_required": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "content_parts_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "custom_temperature_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "folder_attachments_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "max_completion_tokens_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "max_tokens_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "parallel_tool_calls_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "rate_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "reasoning_efforts": {
+                      "type": [
+                        "set",
+                        "string"
+                      ],
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "seed_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "skills_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "support_comment_in_rate_response": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "system_prompt_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "temperature_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "tokenize_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "tools_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "truncate_prompt_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "url_attachments_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description_kind": "plain",
+                "optional": true
+              },
+              "forward_auth_token": {
+                "type": "bool",
+                "description": "Forward the caller's authorization token to the router. DIAL Core defaults to false.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "icon_url": {
+                "type": "string",
+                "description": "URL of the router icon.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Resource identifier in the form <bucket>/<path>.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "input_attachment_types": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "MIME types of accepted input attachments.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "interceptors": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Names of interceptors applied to the router's own requests. DIAL Core defaults to none.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "interfaces": {
+                "nested_type": {
+                  "attributes": {
+                    "base_url": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "default_headers": {
+                      "type": [
+                        "map",
+                        "string"
+                      ],
+                      "description": "Additional headers sent with every request served by this interface.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "mode": {
+                      "type": "string",
+                      "description": "`passthrough` (default) or `translator`.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "override_paths": {
+                      "type": [
+                        "map",
+                        "string"
+                      ],
+                      "description": "Overrides of the paths appended to the interface base URL.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "translator": {
+                      "nested_type": {
+                        "attributes": {
+                          "base_url": {
+                            "type": "string",
+                            "description": "Base URL of the translator service.",
+                            "description_kind": "plain",
+                            "optional": true
+                          },
+                          "in": {
+                            "type": "string",
+                            "description": "Interface type the translator accepts One of `openaiChatCompletions`, `openaiEmbeddings`, `openaiResponses`, `anthropicMessages`.",
+                            "description_kind": "plain",
+                            "optional": true
+                          },
+                          "out": {
+                            "type": "string",
+                            "description": "Interface type the translator produces One of `openaiChatCompletions`, `openaiEmbeddings`, `openaiResponses`, `anthropicMessages`.",
+                            "description_kind": "plain",
+                            "optional": true
+                          }
+                        },
+                        "nesting_mode": "single"
+                      },
+                      "description": "Translator that serves this interface; required when `mode` is `translator` and not allowed otherwise. DIAL Core needs `base_url` and `out`; `in` is optional.",
+                      "description_kind": "plain",
+                      "optional": true
+                    }
+                  },
+                  "nesting_mode": "map"
+                },
+                "description": "Per-interface deployment configuration, keyed by DIAL Core interface type: `openaiChatCompletions`, `openaiEmbeddings`, `openaiResponses`, `anthropicMessages`. The keys are Core's camelCase names and are sent as written; the attributes inside each entry use snake_case.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "intro": {
+                "type": "string",
+                "description": "Introductory text shown for the router.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "max_input_attachments": {
+                "type": "number",
+                "description": "Maximum number of attachments in one request.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "max_retry_attempts": {
+                "type": "number",
+                "description": "Maximum number of retry attempts. DIAL Core defaults to 1.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "mode": {
+                "type": "string",
+                "description": "Router mode: `proxy` or `decision`. DIAL Core sets no default. It is not checked against `decision`.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "name": {
+                "type": "string",
+                "description": "Router name sent in the DIAL API request body. DIAL Core derives the name from the bucket and path, so it can be omitted; then it is read back from the API.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "override_name": {
+                "type": "string",
+                "description": "Override of the router name presented to clients.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "path": {
+                "type": "string",
+                "description": "Router path inside the bucket. DIAL Core accepts letters, digits and `._%:@[]()-`, so it cannot contain `/`.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "reference": {
+                "type": "string",
+                "description": "Reference identifier of the router.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "resource_dependencies": {
+                "nested_type": {
+                  "attributes": {
+                    "access": {
+                      "type": [
+                        "set",
+                        "string"
+                      ],
+                      "description": "Access the dependency requests: `READ` and/or `WRITE`.",
+                      "description_kind": "plain",
+                      "required": true
+                    },
+                    "delegate": {
+                      "type": "bool",
+                      "description": "Whether the dependency is delegated. Defaults to false. DIAL Core accepts a delegated dependency only with `READ` access, not required, and an `applications/...` target.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "Descriptor kind. Must be `dial.resourceLink`, which is also the default.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "link_id": {
+                      "type": "string",
+                      "description": "Identity of this entry within the application's declaration. It must be unique.",
+                      "description_kind": "plain",
+                      "required": true
+                    },
+                    "required": {
+                      "type": "bool",
+                      "description": "When true, an unresolvable or unconsented dependency fails the call with 403. When false, which is the default, the dependency degrades silently. DIAL Core rejects `true` together with `delegate`.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "target_url": {
+                      "type": "string",
+                      "description": "DIAL resource URL: `<type>/<bucket>/<path>` for a concrete bucket, or `<type>/{current-user}/<path>` for the calling user's own bucket.",
+                      "description_kind": "plain",
+                      "required": true
+                    }
+                  },
+                  "nesting_mode": "list"
+                },
+                "description": "Resources the application asks DIAL Core to grant it when a request starts. Needs DIAL Core 0.51.0 or newer: older versions answer 400. A dependency is a request, not a grant: Core checks the initiator's reach and the required consent per request.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "responses_defaults": {
+                "type": "dynamic",
+                "description": "Default request parameters for Responses API requests (free-form object, sent to DIAL as-is).",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "responses_endpoint": {
+                "type": "string",
+                "description": "Endpoint used for Responses API requests.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "user_roles": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Roles allowed to use the router.",
+                "description_kind": "plain",
+                "optional": true
+              }
+            },
+            "description": "Manages a router in DIAL Core (`PUT /v1/routers/{bucket}/{path}`). A router declares `interfaces` (not an `endpoint`) and picks a deployment per request in `proxy` or `decision` mode. **Preview:** the DIAL Core router API is a preview (added in DIAL Core 0.51.0) and may change. Fields this resource does not model are not managed: a PUT replaces the whole document, so they are dropped on the next apply.",
+            "description_kind": "markdown"
+          }
+        },
         "aidial_toolset": {
           "version": 0,
           "block": {
@@ -2759,6 +3824,13 @@
                   "string"
                 ],
                 "description": "Names of the tools the toolset exposes. An empty set, which DIAL Core defaults to, exposes all of them.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the toolset are secured. Needs DIAL Core 0.51.0 or newer (older versions answer 400). DIAL Core leaves it unset when you do not set it.",
                 "description_kind": "plain",
                 "optional": true,
                 "computed": true
@@ -3349,6 +4421,12 @@
           "version": 0,
           "block": {
             "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the alias are secured.",
+                "description_kind": "plain",
+                "computed": true
+              },
               "api_name": {
                 "type": "string",
                 "description": "Canonical alias name returned by the DIAL API.",
@@ -3420,13 +4498,13 @@
               },
               "present_as": {
                 "type": "string",
-                "description": "What the alias is shown as: `model`, `application` or `toolset`.",
+                "description": "What the alias is shown as: `model`, `application`, `toolset` or `router`.",
                 "description_kind": "plain",
                 "computed": true
               },
               "target_path": {
                 "type": "string",
-                "description": "The deployment the alias points at: `models/<name>`, `applications/<name>` or `toolsets/<name>`.",
+                "description": "The deployment the alias points at: `models/<name>`, `applications/<name>`, `toolsets/<name>` or `routers/<name>`.",
                 "description_kind": "plain",
                 "computed": true
               },
@@ -3451,6 +4529,12 @@
               "allow_user_external_services": {
                 "type": "bool",
                 "description": "Whether users may add their own external services.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the application are secured.",
                 "description_kind": "plain",
                 "computed": true
               },
@@ -3976,6 +5060,55 @@
                 "description_kind": "plain",
                 "computed": true
               },
+              "resource_dependencies": {
+                "nested_type": {
+                  "attributes": {
+                    "access": {
+                      "type": [
+                        "set",
+                        "string"
+                      ],
+                      "description": "Access the dependency requests: `READ` and/or `WRITE`.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "delegate": {
+                      "type": "bool",
+                      "description": "Whether the dependency is delegated.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "Descriptor kind.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "link_id": {
+                      "type": "string",
+                      "description": "Identity of the entry within the application's declaration.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "required": {
+                      "type": "bool",
+                      "description": "Whether an unresolvable or unconsented dependency fails the call.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "target_url": {
+                      "type": "string",
+                      "description": "DIAL resource URL of the dependency.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "list"
+                },
+                "description": "Resources the application asks DIAL Core to grant it when a request starts.",
+                "description_kind": "plain",
+                "computed": true
+              },
               "responses_defaults": {
                 "type": "dynamic",
                 "description": "Default request parameters for Responses API requests (free-form object).",
@@ -4291,6 +5424,12 @@
           "version": 0,
           "block": {
             "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the alias are secured.",
+                "description_kind": "plain",
+                "computed": true
+              },
               "description": {
                 "type": "string",
                 "description": "Alias description.",
@@ -4338,13 +5477,13 @@
               },
               "present_as": {
                 "type": "string",
-                "description": "What the alias is shown as: `model`, `application` or `toolset`.",
+                "description": "What the alias is shown as: `model`, `application`, `toolset` or `router`.",
                 "description_kind": "plain",
                 "computed": true
               },
               "target_path": {
                 "type": "string",
-                "description": "The deployment the alias points at: `models/<name>`, `applications/<name>` or `toolsets/<name>`.",
+                "description": "The deployment the alias points at: `models/<name>`, `applications/<name>`, `toolsets/<name>` or `routers/<name>`.",
                 "description_kind": "plain",
                 "computed": true
               },
@@ -4369,6 +5508,12 @@
               "allow_user_external_services": {
                 "type": "bool",
                 "description": "Whether users may add their own external services.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the application are secured.",
                 "description_kind": "plain",
                 "computed": true
               },
@@ -4870,6 +6015,55 @@
                 "description_kind": "plain",
                 "computed": true
               },
+              "resource_dependencies": {
+                "nested_type": {
+                  "attributes": {
+                    "access": {
+                      "type": [
+                        "set",
+                        "string"
+                      ],
+                      "description": "Access the dependency requests: `READ` and/or `WRITE`.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "delegate": {
+                      "type": "bool",
+                      "description": "Whether the dependency is delegated.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "Descriptor kind.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "link_id": {
+                      "type": "string",
+                      "description": "Identity of the entry within the application's declaration.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "required": {
+                      "type": "bool",
+                      "description": "Whether an unresolvable or unconsented dependency fails the call.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "target_url": {
+                      "type": "string",
+                      "description": "DIAL resource URL of the dependency.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "list"
+                },
+                "description": "Resources the application asks DIAL Core to grant it when a request starts.",
+                "description_kind": "plain",
+                "computed": true
+              },
               "responses_defaults": {
                 "type": "dynamic",
                 "description": "Default request parameters for Responses API requests (free-form object).",
@@ -5114,10 +6308,152 @@
             "description_kind": "markdown"
           }
         },
+        "aidial_file_global_settings": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "analytics": {
+                "nested_type": {
+                  "attributes": {
+                    "secured_subject": {
+                      "nested_type": {
+                        "attributes": {
+                          "function": {
+                            "type": "string",
+                            "description": "Rule function.",
+                            "description_kind": "plain",
+                            "computed": true
+                          },
+                          "source": {
+                            "type": "string",
+                            "description": "Claim or attribute the rule reads.",
+                            "description_kind": "plain",
+                            "computed": true
+                          },
+                          "targets": {
+                            "type": [
+                              "list",
+                              "string"
+                            ],
+                            "description": "Values the source is compared with.",
+                            "description_kind": "plain",
+                            "computed": true
+                          }
+                        },
+                        "nesting_mode": "list"
+                      },
+                      "description": "Rules selecting the subjects whose analytics records are secured.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "Analytics settings.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "global_interceptors": {
+                "type": [
+                  "list",
+                  "string"
+                ],
+                "description": "Names of interceptors applied to every request, in order.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Always `global`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "rate_limit_schedule": {
+                "nested_type": {
+                  "attributes": {
+                    "reset_time": {
+                      "type": "string",
+                      "description": "Time of day of the reset.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "Timezone of the reset.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "week_start_day": {
+                      "type": "string",
+                      "description": "First day of the week.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "When and in which timezone DIAL Core resets rate limits.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "retriable_error_codes": {
+                "type": [
+                  "set",
+                  "number"
+                ],
+                "description": "HTTP status codes of upstream responses that DIAL Core retries.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "spending_limits": {
+                "nested_type": {
+                  "attributes": {
+                    "auto_budget_selection": {
+                      "type": "bool",
+                      "description": "Whether DIAL Core selects a budget automatically.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "budget_mandatory": {
+                      "type": "bool",
+                      "description": "Whether a request must name a budget.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "default_cost_object": {
+                      "type": "string",
+                      "description": "Cost object used when a request names none.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "mode": {
+                      "type": "string",
+                      "description": "Enforcement mode: `off`, `shadow` or `enforce`.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "Spending-limit enforcement.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Reads the global settings defined in DIAL Core's static configuration (`/v1/admin/config/file/settings/global`). The endpoint is read-only and needs administrator access. The settings are a singleton, so there are no arguments. Settings stored through the API are read by `aidial_global_settings`.",
+            "description_kind": "markdown"
+          }
+        },
         "aidial_file_interceptor": {
           "version": 0,
           "block": {
             "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the interceptor are secured.",
+                "description_kind": "plain",
+                "computed": true
+              },
               "base_url": {
                 "type": "string",
                 "description": "Interceptor-level base URL that completes `interfaces` entries without their own `base_url`.",
@@ -5481,6 +6817,11 @@
           "version": 0,
           "block": {
             "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description_kind": "plain",
+                "computed": true
+              },
               "api_name": {
                 "type": "string",
                 "description": "Canonical model name returned by the DIAL API.",
@@ -6212,6 +7553,470 @@
             "description_kind": "markdown"
           }
         },
+        "aidial_file_router": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the router are secured.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "application_properties": {
+                "type": "dynamic",
+                "description": "Values for the properties of the application type schema (free-form object).",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "application_type_schema_id": {
+                "type": "string",
+                "description": "URI (`$id`) of the application type schema.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "base_url": {
+                "type": "string",
+                "description": "Router-level base URL that completes `interfaces` entries without their own `base_url`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "catalog_properties": {
+                "type": "dynamic",
+                "description": "Catalog metadata of the router (free-form object).",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "catalog_schema_id": {
+                "type": "string",
+                "description": "URI (`$id`) of the catalog schema describing `catalog_properties`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "decision": {
+                "nested_type": {
+                  "attributes": {
+                    "body": {
+                      "type": "bool",
+                      "description": "Whether the decision request carries the request body.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "max_decisions": {
+                      "type": "number",
+                      "description": "Maximum number of decisions.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "timeout_ms": {
+                      "type": "number",
+                      "description": "Decision timeout in milliseconds.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "Settings of the `decision` mode.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "default_headers": {
+                "type": [
+                  "map",
+                  "string"
+                ],
+                "description": "Additional headers sent with every request to the router's endpoint.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "defaults": {
+                "type": "dynamic",
+                "description": "Default request parameters (free-form object).",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "dependencies": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Deployments the router depends on.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "description": {
+                "type": "string",
+                "description": "Router description.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "description_keywords": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Keywords describing the router.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "display_name": {
+                "type": "string",
+                "description": "Human-readable router name.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "display_version": {
+                "type": "string",
+                "description": "Version shown for the router.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "editor_url": {
+                "type": "string",
+                "description": "URL of the router editor.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "features": {
+                "nested_type": {
+                  "attributes": {
+                    "accessible_by_per_request_key": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "allow_resume": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "assistant_attachments_in_request_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "auto_caching_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "cache_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "configuration_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "consent_required": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "content_parts_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "custom_temperature_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "folder_attachments_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "max_completion_tokens_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "max_tokens_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "parallel_tool_calls_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "rate_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "reasoning_efforts": {
+                      "type": [
+                        "set",
+                        "string"
+                      ],
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "seed_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "skills_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "support_comment_in_rate_response": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "system_prompt_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "temperature_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "tokenize_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "tools_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "truncate_prompt_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "url_attachments_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description_kind": "plain",
+                "computed": true
+              },
+              "forward_auth_token": {
+                "type": "bool",
+                "description": "Whether the caller's authorization token is forwarded to the router.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "icon_url": {
+                "type": "string",
+                "description": "URL of the router icon.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "input_attachment_types": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "MIME types of accepted input attachments.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "interceptors": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Names of interceptors applied to the router's own requests.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "interfaces": {
+                "nested_type": {
+                  "attributes": {
+                    "base_url": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "default_headers": {
+                      "type": [
+                        "map",
+                        "string"
+                      ],
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "mode": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "override_paths": {
+                      "type": [
+                        "map",
+                        "string"
+                      ],
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "translator": {
+                      "nested_type": {
+                        "attributes": {
+                          "base_url": {
+                            "type": "string",
+                            "description_kind": "plain",
+                            "computed": true
+                          },
+                          "in": {
+                            "type": "string",
+                            "description_kind": "plain",
+                            "computed": true
+                          },
+                          "out": {
+                            "type": "string",
+                            "description_kind": "plain",
+                            "computed": true
+                          }
+                        },
+                        "nesting_mode": "single"
+                      },
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "map"
+                },
+                "description": "Per-interface deployment configuration, keyed by DIAL Core interface type (`openaiChatCompletions`, `openaiEmbeddings`, `openaiResponses`, `anthropicMessages`). `defaults` and `features` are not modeled.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "intro": {
+                "type": "string",
+                "description": "Introductory text shown for the router.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "max_input_attachments": {
+                "type": "number",
+                "description": "Maximum number of attachments in one request.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "max_retry_attempts": {
+                "type": "number",
+                "description": "Maximum number of retry attempts.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "mode": {
+                "type": "string",
+                "description": "Router mode: `proxy` or `decision`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "name": {
+                "type": "string",
+                "description": "Name of the router in DIAL Core's static configuration.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "override_name": {
+                "type": "string",
+                "description": "Override of the router name presented to clients.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "reference": {
+                "type": "string",
+                "description": "Reference identifier of the router.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "resource_dependencies": {
+                "nested_type": {
+                  "attributes": {
+                    "access": {
+                      "type": [
+                        "set",
+                        "string"
+                      ],
+                      "description": "Access the dependency requests: `READ` and/or `WRITE`.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "delegate": {
+                      "type": "bool",
+                      "description": "Whether the dependency is delegated.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "Descriptor kind.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "link_id": {
+                      "type": "string",
+                      "description": "Identity of the entry within the application's declaration.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "required": {
+                      "type": "bool",
+                      "description": "Whether an unresolvable or unconsented dependency fails the call.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "target_url": {
+                      "type": "string",
+                      "description": "DIAL resource URL of the dependency.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "list"
+                },
+                "description": "Resources the application asks DIAL Core to grant it when a request starts.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "responses_defaults": {
+                "type": "dynamic",
+                "description": "Default request parameters for Responses API requests (free-form object).",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "responses_endpoint": {
+                "type": "string",
+                "description": "Endpoint used for Responses API requests.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "user_roles": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Roles allowed to use the router.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Reads a router defined in DIAL Core's static (file) configuration. **Preview:** the DIAL Core router API is a preview and may change. Routers stored in resource storage are read by `aidial_router`.",
+            "description_kind": "markdown"
+          }
+        },
         "aidial_file_toolset": {
           "version": 0,
           "block": {
@@ -6222,6 +8027,11 @@
                   "string"
                 ],
                 "description": "Names of the tools the toolset exposes.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "analytics_secured": {
+                "type": "bool",
                 "description_kind": "plain",
                 "computed": true
               },
@@ -6711,10 +8521,158 @@
             "description_kind": "markdown"
           }
         },
+        "aidial_global_settings": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "analytics": {
+                "nested_type": {
+                  "attributes": {
+                    "secured_subject": {
+                      "nested_type": {
+                        "attributes": {
+                          "function": {
+                            "type": "string",
+                            "description": "Rule function.",
+                            "description_kind": "plain",
+                            "computed": true
+                          },
+                          "source": {
+                            "type": "string",
+                            "description": "Claim or attribute the rule reads.",
+                            "description_kind": "plain",
+                            "computed": true
+                          },
+                          "targets": {
+                            "type": [
+                              "list",
+                              "string"
+                            ],
+                            "description": "Values the source is compared with.",
+                            "description_kind": "plain",
+                            "computed": true
+                          }
+                        },
+                        "nesting_mode": "list"
+                      },
+                      "description": "Rules selecting the subjects whose analytics records are secured.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "Analytics settings.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "bucket": {
+                "type": "string",
+                "description": "DIAL bucket. Must be \"platform\".",
+                "description_kind": "plain",
+                "required": true
+              },
+              "global_interceptors": {
+                "type": [
+                  "list",
+                  "string"
+                ],
+                "description": "Names of interceptors applied to every request, in order.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Identifier in the form <bucket>/global.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "rate_limit_schedule": {
+                "nested_type": {
+                  "attributes": {
+                    "reset_time": {
+                      "type": "string",
+                      "description": "Time of day of the reset.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "Timezone of the reset.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "week_start_day": {
+                      "type": "string",
+                      "description": "First day of the week.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "When and in which timezone DIAL Core resets rate limits.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "retriable_error_codes": {
+                "type": [
+                  "set",
+                  "number"
+                ],
+                "description": "HTTP status codes of upstream responses that DIAL Core retries.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "spending_limits": {
+                "nested_type": {
+                  "attributes": {
+                    "auto_budget_selection": {
+                      "type": "bool",
+                      "description": "Whether DIAL Core selects a budget automatically.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "budget_mandatory": {
+                      "type": "bool",
+                      "description": "Whether a request must name a budget.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "default_cost_object": {
+                      "type": "string",
+                      "description": "Cost object used when a request names none.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "mode": {
+                      "type": "string",
+                      "description": "Enforcement mode: `off`, `shadow` or `enforce`.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "Spending-limit enforcement.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Looks up the API-managed DIAL Core global settings without managing them. Settings from static configuration are read by `aidial_file_global_settings`.",
+            "description_kind": "markdown"
+          }
+        },
         "aidial_interceptor": {
           "version": 0,
           "block": {
             "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the interceptor are secured.",
+                "description_kind": "plain",
+                "computed": true
+              },
               "api_name": {
                 "type": "string",
                 "description": "Canonical interceptor name returned by the DIAL API.",
@@ -7102,6 +9060,11 @@
           "version": 0,
           "block": {
             "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description_kind": "plain",
+                "computed": true
+              },
               "api_name": {
                 "type": "string",
                 "description": "Canonical model name returned by the DIAL API.",
@@ -7852,6 +9815,282 @@
             "description_kind": "markdown"
           }
         },
+        "aidial_package": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "bucket": {
+                "type": "string",
+                "description": "DIAL bucket. Must be \"platform\".",
+                "description_kind": "plain",
+                "required": true
+              },
+              "deployments": {
+                "type": [
+                  "list",
+                  "string"
+                ],
+                "description": "Names of the deployments in the package.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "description": {
+                "type": "string",
+                "description": "Free-form description.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Identifier in the form <bucket>/<path>.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "path": {
+                "type": "string",
+                "description": "Package name inside the bucket.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "reference": {
+                "type": "string",
+                "description": "How a policy refers to the package: `@<path>`.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Looks up a DIAL Core package (`GET /v1/packages/{bucket}/{path}`) without managing it. **Preview:** the DIAL Core package API is a preview (added in DIAL Core 0.51.0) and may change.",
+            "description_kind": "markdown"
+          }
+        },
+        "aidial_policy": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "bucket": {
+                "type": "string",
+                "description": "DIAL bucket. Must be \"platform\".",
+                "description_kind": "plain",
+                "required": true
+              },
+              "cost": {
+                "nested_type": {
+                  "attributes": {
+                    "day": {
+                      "type": "number",
+                      "description": "Amount per day.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "month": {
+                      "type": "number",
+                      "description": "Amount per month.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "The amount per window.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "display_name": {
+                "type": "string",
+                "description": "Human-readable name.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Identifier in the form <bucket>/<path>.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "kind": {
+                "type": "string",
+                "description": "Policy kind: `budget` or `cap`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "object": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Deployments the policy applies to; `[\"*\"]` means all.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "path": {
+                "type": "string",
+                "description": "Policy path: `<name>` or `<costObject>/<name>`.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "per": {
+                "type": [
+                  "list",
+                  "string"
+                ],
+                "description": "How the amount is split: any of `subject` and `object`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "priority": {
+                "type": "number",
+                "description": "Order in which budgets pay.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "quantity": {
+                "type": "string",
+                "description": "What is counted: `cost`, `tokens` or `requests`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "subject": {
+                "nested_type": {
+                  "attributes": {
+                    "function": {
+                      "type": "string",
+                      "description": "Rule function.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Claim or attribute the rule reads.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "targets": {
+                      "type": [
+                        "list",
+                        "string"
+                      ],
+                      "description": "Values the source is compared with.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "list"
+                },
+                "description": "Rules selecting the callers the policy applies to.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Looks up a DIAL Core policy (`GET /v1/policies/{bucket}/{path}`) without managing it. **Preview:** the DIAL Core policy API is a preview (added in DIAL Core 0.51.0) and may change.",
+            "description_kind": "markdown"
+          }
+        },
+        "aidial_policy_assignment": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "attached_to": {
+                "type": "string",
+                "description": "Path of the budget assignment a cap assignment is attached to.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "bucket": {
+                "type": "string",
+                "description": "DIAL bucket. Must be \"platform\".",
+                "description_kind": "plain",
+                "required": true
+              },
+              "cost_object": {
+                "type": "string",
+                "description": "The cost object the assignment belongs to: the first part of `path`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "description": {
+                "type": "string",
+                "description": "Free-form description.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "display_name": {
+                "type": "string",
+                "description": "Human-readable name.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "expires_at": {
+                "type": "string",
+                "description": "When the assignment stops applying (RFC 3339).",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Identifier in the form <bucket>/<path>.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "path": {
+                "type": "string",
+                "description": "Assignment path: `<costObject>/<id>`.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "policy": {
+                "type": "string",
+                "description": "Path of the applied policy.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "source": {
+                "type": "string",
+                "description": "Where the assignment came from.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "subject": {
+                "nested_type": {
+                  "attributes": {
+                    "function": {
+                      "type": "string",
+                      "description": "Rule function.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Claim or attribute the rule reads.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "targets": {
+                      "type": [
+                        "list",
+                        "string"
+                      ],
+                      "description": "Values the source is compared with.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "list"
+                },
+                "description": "Rules selecting the callers the assignment applies to.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "ticket": {
+                "type": "string",
+                "description": "Reference to the ticket that requested the assignment.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Looks up a DIAL Core policy assignment (`GET /v1/policy_assignments/{bucket}/{path}`) without managing it. **Preview:** the DIAL Core policy API is a preview (added in DIAL Core 0.51.0) and may change.",
+            "description_kind": "markdown"
+          }
+        },
         "aidial_role": {
           "version": 0,
           "block": {
@@ -7958,6 +10197,494 @@
             "description_kind": "markdown"
           }
         },
+        "aidial_router": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "analytics_secured": {
+                "type": "bool",
+                "description": "Whether analytics records of calls to the router are secured.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "api_name": {
+                "type": "string",
+                "description": "Canonical router name returned by the DIAL API.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "application_properties": {
+                "type": "dynamic",
+                "description": "Values for the properties of the application type schema (free-form object).",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "application_type_schema_id": {
+                "type": "string",
+                "description": "URI (`$id`) of the application type schema.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "base_url": {
+                "type": "string",
+                "description": "Router-level base URL that completes `interfaces` entries without their own `base_url`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "bucket": {
+                "type": "string",
+                "description": "DIAL bucket. Must be \"platform\".",
+                "description_kind": "plain",
+                "required": true
+              },
+              "catalog_properties": {
+                "type": "dynamic",
+                "description": "Catalog metadata of the router (free-form object).",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "catalog_schema_id": {
+                "type": "string",
+                "description": "URI (`$id`) of the catalog schema describing `catalog_properties`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "decision": {
+                "nested_type": {
+                  "attributes": {
+                    "body": {
+                      "type": "bool",
+                      "description": "Whether the decision request carries the request body.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "max_decisions": {
+                      "type": "number",
+                      "description": "Maximum number of decisions.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "timeout_ms": {
+                      "type": "number",
+                      "description": "Decision timeout in milliseconds.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description": "Settings of the `decision` mode.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "default_headers": {
+                "type": [
+                  "map",
+                  "string"
+                ],
+                "description": "Additional headers sent with every request to the router's endpoint.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "defaults": {
+                "type": "dynamic",
+                "description": "Default request parameters (free-form object).",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "dependencies": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Deployments the router depends on.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "description": {
+                "type": "string",
+                "description": "Router description.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "description_keywords": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Keywords describing the router.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "display_name": {
+                "type": "string",
+                "description": "Human-readable router name.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "display_version": {
+                "type": "string",
+                "description": "Version shown for the router.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "editor_url": {
+                "type": "string",
+                "description": "URL of the router editor.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "features": {
+                "nested_type": {
+                  "attributes": {
+                    "accessible_by_per_request_key": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "allow_resume": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "assistant_attachments_in_request_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "auto_caching_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "cache_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "configuration_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "consent_required": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "content_parts_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "custom_temperature_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "folder_attachments_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "max_completion_tokens_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "max_tokens_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "parallel_tool_calls_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "rate_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "reasoning_efforts": {
+                      "type": [
+                        "set",
+                        "string"
+                      ],
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "seed_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "skills_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "support_comment_in_rate_response": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "system_prompt_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "temperature_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "tokenize_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "tools_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "truncate_prompt_endpoint": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "url_attachments_supported": {
+                      "type": "bool",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "single"
+                },
+                "description_kind": "plain",
+                "computed": true
+              },
+              "forward_auth_token": {
+                "type": "bool",
+                "description": "Whether the caller's authorization token is forwarded to the router.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "icon_url": {
+                "type": "string",
+                "description": "URL of the router icon.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "id": {
+                "type": "string",
+                "description": "Resource identifier in the form <bucket>/<path>.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "input_attachment_types": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "MIME types of accepted input attachments.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "interceptors": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Names of interceptors applied to the router's own requests.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "interfaces": {
+                "nested_type": {
+                  "attributes": {
+                    "base_url": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "default_headers": {
+                      "type": [
+                        "map",
+                        "string"
+                      ],
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "mode": {
+                      "type": "string",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "override_paths": {
+                      "type": [
+                        "map",
+                        "string"
+                      ],
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "translator": {
+                      "nested_type": {
+                        "attributes": {
+                          "base_url": {
+                            "type": "string",
+                            "description_kind": "plain",
+                            "computed": true
+                          },
+                          "in": {
+                            "type": "string",
+                            "description_kind": "plain",
+                            "computed": true
+                          },
+                          "out": {
+                            "type": "string",
+                            "description_kind": "plain",
+                            "computed": true
+                          }
+                        },
+                        "nesting_mode": "single"
+                      },
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "map"
+                },
+                "description": "Per-interface deployment configuration, keyed by DIAL Core interface type (`openaiChatCompletions`, `openaiEmbeddings`, `openaiResponses`, `anthropicMessages`). `defaults` and `features` are not modeled.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "intro": {
+                "type": "string",
+                "description": "Introductory text shown for the router.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "max_input_attachments": {
+                "type": "number",
+                "description": "Maximum number of attachments in one request.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "max_retry_attempts": {
+                "type": "number",
+                "description": "Maximum number of retry attempts.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "mode": {
+                "type": "string",
+                "description": "Router mode: `proxy` or `decision`.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "name": {
+                "type": "string",
+                "description": "Router name returned by the DIAL API.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "override_name": {
+                "type": "string",
+                "description": "Override of the router name presented to clients.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "path": {
+                "type": "string",
+                "description": "Router path inside the bucket.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "reference": {
+                "type": "string",
+                "description": "Reference identifier of the router.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "resource_dependencies": {
+                "nested_type": {
+                  "attributes": {
+                    "access": {
+                      "type": [
+                        "set",
+                        "string"
+                      ],
+                      "description": "Access the dependency requests: `READ` and/or `WRITE`.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "delegate": {
+                      "type": "bool",
+                      "description": "Whether the dependency is delegated.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "kind": {
+                      "type": "string",
+                      "description": "Descriptor kind.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "link_id": {
+                      "type": "string",
+                      "description": "Identity of the entry within the application's declaration.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "required": {
+                      "type": "bool",
+                      "description": "Whether an unresolvable or unconsented dependency fails the call.",
+                      "description_kind": "plain",
+                      "computed": true
+                    },
+                    "target_url": {
+                      "type": "string",
+                      "description": "DIAL resource URL of the dependency.",
+                      "description_kind": "plain",
+                      "computed": true
+                    }
+                  },
+                  "nesting_mode": "list"
+                },
+                "description": "Resources the application asks DIAL Core to grant it when a request starts.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "responses_defaults": {
+                "type": "dynamic",
+                "description": "Default request parameters for Responses API requests (free-form object).",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "responses_endpoint": {
+                "type": "string",
+                "description": "Endpoint used for Responses API requests.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "user_roles": {
+                "type": [
+                  "set",
+                  "string"
+                ],
+                "description": "Roles allowed to use the router.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Reads an existing router stored in DIAL Core resource storage without managing it. **Preview:** the DIAL Core router API is a preview and may change. Use `aidial_file_router` for routers defined in static (file) configuration.",
+            "description_kind": "markdown"
+          }
+        },
         "aidial_toolset": {
           "version": 0,
           "block": {
@@ -7968,6 +10695,11 @@
                   "string"
                 ],
                 "description": "Names of the tools the toolset exposes.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "analytics_secured": {
+                "type": "bool",
                 "description_kind": "plain",
                 "computed": true
               },

@@ -27,6 +27,11 @@ NAMES = (
     "interceptor",
     "translator",
     "alias",
+    "router",
+    "package",
+    "policy",
+    "policyassignment",
+    "globalsettings",
     "group",
 )
 

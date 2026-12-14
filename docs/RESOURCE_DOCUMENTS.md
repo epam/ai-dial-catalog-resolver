@@ -29,7 +29,7 @@ the resource body, so `json` and `yaml` output stay the bare `spec`.
 
 | Kinds | `metadata.bucket` | `metadata.path` |
 | --- | --- | --- |
-| `Model`, `Role`, `CatalogSchema`, `Key`, `Route`, `ApplicationTypeSchema`, `Interceptor`, `Translator` | optional, default `platform`, and `platform` is the only value Core allows | required |
+| `Model`, `Role`, `CatalogSchema`, `Key`, `Route`, `ApplicationTypeSchema`, `Interceptor`, `Translator`, `Router`, `Package`, `Policy`, `PolicyAssignment`, `GlobalSettings` | optional, default `platform`, and `platform` is the only value Core allows | required; one Core name with no `/`, except `Policy` (`<name>` or `<costObject>/<name>`), `PolicyAssignment` (exactly `<costObject>/<id>`) and `GlobalSettings` (always `global`, so it may be left out) |
 | `Alias` | optional, default `platform`; `public` is the only other value | required |
 | `Application`, `ToolSet` | required, any non-empty string | required |
 
@@ -93,15 +93,34 @@ they only see `metadata` the catalog document itself carries.
 | `Interceptor` | `interceptors` | `aidial_interceptor` | no: needs `include` |
 | `Translator` | `translators` | `aidial_translator` | no: needs `include` |
 | `ApplicationTypeSchema` | `applicationTypeSchemas` | `aidial_application_type_schema` | no: needs `include` |
+| `Router` | `routers` | `aidial_router` | no: needs `include` |
+| `Package` | `packages` | `aidial_package` | no: needs `include` |
+| `Policy` | `policies` | `aidial_policy` | no: needs `include` |
+| `PolicyAssignment` | `policyAssignments` | `aidial_policy_assignment` | no: needs `include` |
+| `GlobalSettings` | `globalSettings` | `aidial_global_settings` | no: needs `include` |
 | `Alias` | `aliases` | `aidial_alias` | no: needs `include` |
 
 Provider 0.3.0 has a resource for every kind, so all of them can be written as
 `tf` and `tf.json`. Their documents are kept as given (no defaults), and all
 but the two schema kinds have an authoring schema (see
 [Schemas and validation](SCHEMAS.md#schemas-and-validation)),
-and the provider computes `name`. A `Translator`'s `spec` is
+and the provider computes `name`. A `Router` (Core 0.51.0) is a deployment with
+`interfaces` (never an `endpoint`) and a `mode` of `proxy` or `decision`; a
+`decision` block needs `mode: decision`. A `Package` lists `deployments` (at least
+one, in order) and an optional `description`; a policy names it as `@<path>`,
+which Terraform output links to its `reference`. A `Policy` (Core 0.51.0)
+is a spending budget or cap; its `object` may list a package as `@<path>`, and its
+`id` and cost object come from its path. A `PolicyAssignment` names a policy by
+path in `policy`; json, yaml and `apply` carry its `costObject`, which is the
+folder of its path unless the spec sets one, and Terraform leaves it to the
+provider. A `GlobalSettings` document is the settings of one bucket; there is one
+per bucket, its path is `global`, and Terraform output has no `path` for it. Quote
+the policy subject functions (`function: "TRUE"`), since YAML reads a bare `TRUE`
+as a boolean. All five new kinds are preview APIs in Core
+and the provider. A `Translator`'s `spec` is
 `in`, `out` and `baseUrl`; an `Alias`'s is Core's own shape, `presentAs` and
-`target: {path: models/<name>}` (`applications/<name>`, `toolsets/<name>`),
+`target: {path: models/<name>}` (`applications/<name>`, `toolsets/<name>`,
+`routers/<name>`),
 which Terraform output writes as `present_as` and `target_path`. A `target` with
 any other key (Core's `id`, `version`) cannot be written and fails the run. An
 `ApplicationTypeSchema`'s

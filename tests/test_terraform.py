@@ -179,7 +179,13 @@ def test_labels_do_not_collide_for_dial_twins():
 
 
 @pytest.mark.parametrize(
-    "given,expected", [("chat", "CHAT"), ("embedding", "EMBEDDING")]
+    "given,expected",
+    [
+        ("chat", "CHAT"),
+        ("embedding", "EMBEDDING"),
+        ("moderation", "MODERATION"),
+        ("Transcription", "TRANSCRIPTION"),
+    ],
 )
 def test_type_is_uppercased_to_the_enum(given, expected):
     assert attr(render({"type": given}), "type") == f'"{expected}"'
@@ -663,6 +669,17 @@ def test_alias_target_is_flattened_to_target_path():
     assert body["present_as"] == "model"
     assert body["target_path"] == "models/gpt"
     assert "target" not in body
+
+
+def test_alias_can_target_a_router():
+    body = terraform.build_attributes(
+        {"presentAs": "router", "target": {"path": "routers/fast"}},
+        "fast",
+        {"bucket": "platform", "path": "fast"},
+        kind=kinds.ALIAS,
+    )
+    assert body["present_as"] == "router"
+    assert body["target_path"] == "routers/fast"
 
 
 def test_alias_target_with_other_keys_fails_loudly():

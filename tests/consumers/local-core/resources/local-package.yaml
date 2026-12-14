@@ -1,0 +1,9 @@
+kind: Package
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-package
+metadata:
+  path: local-package
+spec:
+  description: Deployments a spending policy can name
+  deployments:
+    - local-app

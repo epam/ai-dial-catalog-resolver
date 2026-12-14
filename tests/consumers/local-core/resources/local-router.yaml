@@ -1,0 +1,10 @@
+kind: Router
+apiVersion: catalog.dialx.ai/v1alpha1
+name: local-router
+metadata:
+  path: local-router
+spec:
+  mode: proxy
+  interfaces:
+    openaiChatCompletions:
+      baseUrl: http://routers.example.com/local

@@ -915,7 +915,10 @@ def resolve_documents(sections, catalog, directories, groups_path, violations=No
             metadata = {}
         elif not isinstance(metadata, dict):
             raise ResolveError(f"{where}: metadata must be a mapping")
-        document = {**document, "metadata": kinds.apply_default_bucket(kind, metadata)}
+        metadata = kinds.apply_fixed_path(
+            kind, kinds.apply_default_bucket(kind, metadata)
+        )
+        document = {**document, "metadata": metadata}
 
         if kind.validate is not None:
             try:
@@ -944,6 +947,8 @@ def resolve_documents(sections, catalog, directories, groups_path, violations=No
         spec = document.get("spec")
         if kind.prepare is not None:
             spec = kind.prepare(spec)
+        if kind.derive is not None:
+            spec = kind.derive(spec, metadata)
         resolved.append(kinds.Resolved(kind, name, metadata, spec))
     check_unique_placement(resolved)
     return resolved

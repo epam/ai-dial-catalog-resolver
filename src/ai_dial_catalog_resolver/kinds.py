@@ -51,6 +51,11 @@ TOOLSET_RESOURCE = "aidial_toolset"
 INTERCEPTOR_RESOURCE = "aidial_interceptor"
 TRANSLATOR_RESOURCE = "aidial_translator"
 ALIAS_RESOURCE = "aidial_alias"
+ROUTER_RESOURCE = "aidial_router"
+POLICY_RESOURCE = "aidial_policy"
+POLICY_ASSIGNMENT_RESOURCE = "aidial_policy_assignment"
+GLOBAL_SETTINGS_RESOURCE = "aidial_global_settings"
+PACKAGE_RESOURCE = "aidial_package"
 
 
 class KindError(Exception):
@@ -98,6 +103,10 @@ class Kind:
     # schema violations: `validate: warn | error | off` decides what they cost.
     lint: Callable | None = None
     prepare: Callable | None = None
+    # `derive(spec, metadata)` returns the spec with the fields Core wants in the
+    # body but that follow from the place (a PolicyAssignment's `costObject`).
+    # Run after `prepare`; json, yaml and apply carry them, Terraform does not.
+    derive: Callable | None = None
     # What this kind's own fields refer to (see Reference).
     references: tuple = ()
     # What other documents' references to this kind match, and what they link
@@ -113,6 +122,13 @@ class Kind:
     # The buckets `metadata.bucket` may name; the first is the default. None
     # means any bucket, and one is required (see placement below).
     buckets: tuple | None = None
+    # How many folders `metadata.path` has before its last segment, as the
+    # numbers allowed: `(0,)` is one Core name (the default), `(0, 1)` a name
+    # or `<folder>/<name>`, `(1,)` exactly `<folder>/<name>`.
+    path_folders: tuple = (0,)
+    # A kind with one resource per bucket has this path and no other; it is
+    # filled in when `metadata.path` is absent, and Terraform has no `path`.
+    fixed_path: str | None = None
     # The whole spec is a JSON Schema, written as `schema = jsonencode(...)`
     # with its keys exactly as given (CatalogSchema, ApplicationTypeSchema).
     schema_spec: bool = False
@@ -255,6 +271,73 @@ def _lint_application(document, where):
     return []
 
 
+def _lint_router(document, where):
+    """What Core 0.51.0 enforces on a router (it answers 422)."""
+    spec = document.get("spec")
+    if not isinstance(spec, dict):
+        return []
+    messages = []
+    if spec.get("decision") is not None and spec.get("mode") != "decision":
+        messages.append("spec: decision is only allowed with mode: decision")
+    if spec.get("endpoint") is not None:
+        messages.append("spec: a router has interfaces, not an endpoint")
+    return messages
+
+
+def _lint_package(document, where):
+    """Core 0.51.0 rejects a package with no deployments."""
+    spec = document.get("spec")
+    if isinstance(spec, dict) and spec.get("deployments") == []:
+        return ["spec: deployments must name at least one deployment"]
+    return []
+
+
+def _lint_policy(document, where):
+    """What Core 0.51.0 enforces on a policy (it answers 422)."""
+    spec = document.get("spec")
+    if not isinstance(spec, dict):
+        return []
+    messages = []
+    kind = spec.get("kind")
+    if kind == "budget" and spec.get("priority") is None:
+        messages.append("spec: a budget needs a priority")
+    if kind == "cap" and spec.get("priority") is not None:
+        messages.append("spec: a cap has no priority")
+    if spec.get("quantity") not in (None, "cost"):
+        messages.append("spec: Core 0.51.0 accepts only quantity: cost")
+    for key in ("subject", "object"):
+        if spec.get(key) in ([], ""):
+            messages.append(f"spec: {key} must not be empty")
+    messages.extend(_derived_from_path(spec, "id", "costObject"))
+    return messages
+
+
+def _lint_policy_assignment(document, where):
+    """An assignment's id is the last part of its path."""
+    spec = document.get("spec")
+    if not isinstance(spec, dict):
+        return []
+    return _derived_from_path(spec, "id")
+
+
+def _derive_policy_assignment(spec, metadata):
+    """Core reads an assignment's cost object from the body, not the path.
+
+    It is the folder of `metadata.path`; one given in the spec is kept.
+    """
+    if not isinstance(spec, dict) or spec.get("costObject") is not None:
+        return spec
+    return {**spec, "costObject": metadata["path"].split("/")[0]}
+
+
+def _derived_from_path(spec, *keys):
+    return [
+        f"spec: {key} is derived from metadata.path and is not written"
+        for key in keys
+        if spec.get(key) is not None
+    ]
+
+
 # --- references ------------------------------------------------------------
 
 
@@ -270,6 +353,16 @@ def _role_link_values(spec, name, metadata):
     short name, so both match.
     """
     return [name, f"roles/{metadata['bucket']}/{metadata['path']}"]
+
+
+def _path_link_values(spec, name, metadata):
+    """A resource that Core names by its path only."""
+    return [metadata["path"]]
+
+
+def _package_link_values(spec, name, metadata):
+    """A package is named in a policy's `object` as `@<path>`, its `reference`."""
+    return [f"@{metadata['path']}"]
 
 
 def _deployment_link_values(spec, name, metadata):
@@ -299,8 +392,8 @@ def apply_default_bucket(kind, metadata):
 CORE_SEGMENT = re.compile(r"[A-Za-z0-9._%:@\[\]()-]+")
 
 
-def _bad_path(path):
-    """Why `path` cannot be a resource path, or None."""
+def _bad_path(path, folders=(0,)):
+    """Why `path` cannot be a resource path of a kind with `folders`, or None."""
     if not isinstance(path, str) or not path.strip():
         return "must be a non-empty string"
     if re.search(r"[\x00-\x1f\x7f]", path):
@@ -312,11 +405,28 @@ def _bad_path(path):
         return "must not have an empty segment"
     if "." in segments or ".." in segments:
         return "must not have a '.' or '..' segment"
-    # Core takes the path as one URL segment in every collection: a '/' (or a
-    # space) is refused with 400, so the resolver refuses it too.
-    if not CORE_SEGMENT.fullmatch(path):
-        return "must be a single Core name: letters, digits and . _ % : @ [ ] ( ) -"
+    # Core takes each folder and the name as one URL segment: a space or any
+    # other character outside CORE_SEGMENT is refused with 400, and so is a '/'
+    # in a kind that has no folders.
+    if folders == (0,):
+        if not CORE_SEGMENT.fullmatch(path):
+            return "must be a single Core name: letters, digits and . _ % : @ [ ] ( ) -"
+        return None
+    if not all(CORE_SEGMENT.fullmatch(segment) for segment in segments):
+        return "has a segment that is not a Core name: letters, digits and . _ % : @ [ ] ( ) -"
+    if len(segments) - 1 not in folders:
+        shapes = (
+            "/".join(["<folder>"] * count + ["<name>"]) for count in sorted(folders)
+        )
+        return f"must be {' or '.join(shapes)}"
     return None
+
+
+def apply_fixed_path(kind, metadata):
+    """`metadata` with a fixed-path kind's path filled in, when it has none."""
+    if kind.fixed_path is None or metadata.get("path") is not None:
+        return metadata
+    return {**metadata, "path": kind.fixed_path}
 
 
 def check_placement(kind, metadata, where):
@@ -339,7 +449,14 @@ def check_placement(kind, metadata, where):
     path = metadata.get("path")
     if path is None:
         raise KindError(f"{where}: metadata.path is required")
-    reason = _bad_path(path)
+    if kind.fixed_path is not None:
+        if path != kind.fixed_path:
+            raise KindError(
+                f"{where}: metadata.path must be {kind.fixed_path!r} for "
+                f"{kind.name}, found {path!r}"
+            )
+        return
+    reason = _bad_path(path, kind.path_folders)
     if reason is not None:
         raise KindError(f"{where}: metadata.path {reason}")
 
@@ -459,7 +576,85 @@ TRANSLATOR = Kind(
     buckets=PLATFORM_BUCKETS,
 )
 
-# An alias points a name at a model, application or toolset (`target_path`,
+# A router is a deployment that forwards requests to other deployments or
+# decides where they go (Core 0.51.0, preview). The provider takes interfaces,
+# never an endpoint, and only the platform bucket.
+ROUTER = Kind(
+    name="Router",
+    section="routers",
+    terraform_resource=ROUTER_RESOURCE,
+    lint=_lint_router,
+    references=(
+        Reference("catalog_schema_id", "CatalogSchema"),
+        Reference("application_type_schema_id", "ApplicationTypeSchema"),
+        Reference("user_roles", "Role"),
+    ),
+    link_values=_deployment_link_values,
+    link_attribute="api_name",
+    collection="routers",
+    buckets=PLATFORM_BUCKETS,
+)
+
+# A package names deployments for spending policies (Core 0.51.0, preview). A
+# policy lists it as `@<path>`, which the provider exposes as `reference`.
+PACKAGE = Kind(
+    name="Package",
+    section="packages",
+    terraform_resource=PACKAGE_RESOURCE,
+    lint=_lint_package,
+    link_values=_package_link_values,
+    link_attribute="reference",
+    collection="packages",
+    buckets=PLATFORM_BUCKETS,
+)
+
+# A spending policy (Core 0.51.0, preview): `<name>` is organization-wide,
+# `<costObject>/<name>` belongs to a cost object. Its `object` may list a
+# package as `@<path>`.
+POLICY = Kind(
+    name="Policy",
+    section="policies",
+    terraform_resource=POLICY_RESOURCE,
+    lint=_lint_policy,
+    references=(Reference("object", "Package"),),
+    link_values=_deployment_link_values,
+    link_attribute="path",
+    collection="policies",
+    buckets=PLATFORM_BUCKETS,
+    path_folders=(0, 1),
+)
+
+# Attaches a policy to subjects: `<costObject>/<id>`. `policy` is a policy's
+# path, and a cap's `attached_to` is another assignment's path.
+POLICY_ASSIGNMENT = Kind(
+    name="PolicyAssignment",
+    section="policyAssignments",
+    terraform_resource=POLICY_ASSIGNMENT_RESOURCE,
+    lint=_lint_policy_assignment,
+    derive=_derive_policy_assignment,
+    references=(
+        Reference("policy", "Policy"),
+        Reference("attached_to", "PolicyAssignment"),
+    ),
+    link_values=_path_link_values,
+    link_attribute="path",
+    collection="policy_assignments",
+    buckets=PLATFORM_BUCKETS,
+    path_folders=(1,),
+)
+
+# The settings of one bucket (Core 0.51.0, preview). The path is always
+# `global`, and the provider resource has no `path`.
+GLOBAL_SETTINGS = Kind(
+    name="GlobalSettings",
+    section="globalSettings",
+    terraform_resource=GLOBAL_SETTINGS_RESOURCE,
+    collection="settings",
+    buckets=PLATFORM_BUCKETS,
+    fixed_path="global",
+)
+
+# An alias points a name at a model, application, toolset or router (`target_path`,
 # `<collection>/<name>`). The provider takes it as a plain string, so a link is
 # a template around the target's `api_name`.
 ALIAS = Kind(
@@ -475,6 +670,7 @@ ALIAS = Kind(
                 ("models", "Model"),
                 ("applications", "Application"),
                 ("toolsets", "ToolSet"),
+                ("routers", "Router"),
             ),
         ),
     ),
@@ -507,6 +703,11 @@ KINDS = (
     INTERCEPTOR,
     TRANSLATOR,
     APPLICATION_TYPE_SCHEMA,
+    ROUTER,
+    PACKAGE,
+    POLICY,
+    POLICY_ASSIGNMENT,
+    GLOBAL_SETTINGS,
     ALIAS,
 )
 
