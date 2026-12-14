@@ -8,9 +8,7 @@ on:
     inputs:
       terraform-integration:
         type: boolean
-        # TEMPORARILY false: the Terraform Registry lists epam/aidial only up to 0.3.7, so
-        # `terraform init` fails for 0.3.10. Set to true to run the job again.
-        default: false
+        default: true
         description: >-
           Run the Terraform apply job (the `integration` job). Used by pr.yml and release.yml.
 
