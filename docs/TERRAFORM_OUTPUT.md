@@ -13,7 +13,7 @@ settings are the global `terraform.schema` and `terraform.linkReferences`.
 
 Some fields name another resource: `catalogSchemaId` (model, application,
 toolset, interceptor), an application's `applicationTypeSchemaId`, the roles
-named by `userRoles` (model, route, application, toolset, interceptor, alias)
+named by `userRoles` (model, route, application, toolset, interceptor, router, alias)
 and a key's `roles` / `role`, and an alias's `target.path`. In `tf`
 and `tf.json` output, such a value becomes a link to the resource this run
 generated for it, so Terraform creates the target first:
@@ -36,11 +36,15 @@ output is unchanged.
 
 - A schema, catalog or application type, is matched by its `$id`, after
   `@{...}` expansion.
-- An alias's `target.path` is `models/<name>`, `applications/<name>` or
-  `toolsets/<name>`; `<name>` matches a resolved deployment by its document name
+- An alias's `target.path` is `models/<name>`, `applications/<name>`,
+  `toolsets/<name>` or `routers/<name>`; `<name>` matches a resolved deployment by its document name
   or its `metadata.path`. The provider takes `target_path` as a plain string, so
   the link is a template, `"models/${aidial_model.gpt.api_name}"` (the same
   string in `tf.json`).
+- A package is matched by `@<path>`, the form a policy's `object` uses, and links
+  to its `reference` attribute. A policy is matched by its document name or
+  `metadata.path` (an assignment's `policy`), and an assignment by its path (a
+  cap's `attached_to`); both link to `path`.
 - A role is matched by its document name (`user`) or by the name Core derives
   from its place, `roles/<bucket>/<path>` (`roles/platform/user`).
 - A value that matches nothing in this run stays a string, with no warning: the
@@ -91,10 +95,10 @@ terraform providers schema -json > tf-schema.json
 ```
 
 **Provider compatibility.** This release of the resolver is built and tested
-against `epam/aidial` **0.3.7** (`terraform.PROVIDER_VERSION`); the schema
+against `epam/aidial` **0.3.10** (`terraform.PROVIDER_VERSION`); the schema
 fixture is that release's export, and `tests/fixtures/provider-schema.meta.json`
 records it. Pin your Terraform workspace to the same release
-(`version = "= 0.3.7"` in `required_providers`) and export the schema from it.
+(`version = "= 0.3.10"` in `required_providers`) and export the schema from it.
 Other releases may work: a key the schema does not describe still renders by
 the built-in rules, with a warning. Moving the resolver to a new provider
 release means re-exporting the fixture with
@@ -202,3 +206,12 @@ accepts the string form, but only the object form is documented, so prefer it.
 
 A model's `provider` (Core 0.50.2) is written as `provider_name` in `tf` and
 `tf.json` (provider 0.3.3); `json` and `yaml` keep `provider`.
+
+Core 0.51.0 and provider 0.3.10 add, on existing kinds: `analyticsSecured`
+(Model, Interceptor, ToolSet, Application, Alias; written as `analytics_secured`),
+an Application's `resourceDependencies`, a Key's `budget` (`costObject`,
+`policy`; the policy must already exist in Core) and an Alias that targets
+`routers/<name>` with `presentAs: router`. A model `type` of `moderation` or
+`transcription` is written as `MODERATION` or `TRANSCRIPTION`. These attributes
+need Core 0.51.0 or newer; against an older Core the apply fails with Core's own
+"unrecognized field" error, and documents that do not use them are unchanged.

@@ -15,7 +15,9 @@
       "enum": [
         "chat",
         "completion",
-        "embedding"
+        "embedding",
+        "moderation",
+        "transcription"
       ]
     },
     "Pattern": {
@@ -84,28 +86,35 @@
       ]
     },
     "PricingRate": {
-      "anyOf": [
-        {
+      "type": "object",
+      "properties": {
+        "rate": {
           "type": "string"
         },
-        {
-          "type": "object",
-          "properties": {
-            "rate": {
+        "test": {
+          "$ref": "#/$defs/Condition"
+        },
+        "ifTrue": {
+          "oneOf": [
+            {
               "type": "string"
             },
-            "test": {
-              "$ref": "#/$defs/Condition"
-            },
-            "ifTrue": {
-              "$ref": "#/$defs/PricingRate"
-            },
-            "ifFalse": {
+            {
               "$ref": "#/$defs/PricingRate"
             }
-          }
+          ]
+        },
+        "ifFalse": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/PricingRate"
+            }
+          ]
         }
-      ]
+      }
     },
     "UpstreamAuthConfig": {
       "anyOf": [
@@ -193,6 +202,19 @@
           "$ref": "#/$defs/ExternalServiceAuthSettingsCamel"
         }
       }
+    },
+    "PolicyObjectSet": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
     }
   },
   "kinds": {
@@ -286,6 +308,46 @@
         "presentAs": "the aidial_alias resource requires `present_as`; Core accepts an alias without it, so this follows the provider",
         "target": "the aidial_alias resource requires `target_path`, which comes from `target.path`; Core accepts an alias without a target, so this follows the provider (`path` is required inside `target` for the same reason, the AliasTarget fix in `defs`)"
       }
+    },
+    "Router": {
+      "required": [],
+      "reasons": {}
+    },
+    "Package": {
+      "required": [
+        "deployments"
+      ],
+      "reasons": {
+        "deployments": "the aidial_package resource requires `deployments`; Core's OpenAPI lists no required property and answers 422 to an empty list, so this follows the provider"
+      }
+    },
+    "Policy": {
+      "required": [
+        "kind",
+        "quantity",
+        "per",
+        "object",
+        "cost"
+      ],
+      "reasons": {
+        "kind": "the aidial_policy resource requires `kind`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider",
+        "quantity": "the aidial_policy resource requires `quantity`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider",
+        "per": "the aidial_policy resource requires `per`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider",
+        "object": "the aidial_policy resource requires `object`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider",
+        "cost": "the aidial_policy resource requires `cost`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider"
+      }
+    },
+    "PolicyAssignment": {
+      "required": [
+        "policy"
+      ],
+      "reasons": {
+        "policy": "the aidial_policy_assignment resource requires `policy`; Core's OpenAPI lists no required property and answers 422 without it, so this follows the provider"
+      }
+    },
+    "GlobalSettings": {
+      "required": [],
+      "reasons": {}
     }
   }
 }
