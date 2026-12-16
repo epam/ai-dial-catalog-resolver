@@ -143,7 +143,7 @@ One pass handles every kind: scan, select, layer, merge, check, expand reference
 .venv/bin/python -m pytest tests/          # unit tests, no Core needed (make test adds coverage)
 ```
 
-Fixtures, the yq parity check and the local DIAL Core integration tests: [docs/TESTING.md](docs/TESTING.md).
+Fixtures, the yq parity check, the local DIAL Core integration tests and the opt-in test that resolves the public resource catalog (`pytest -m real_catalog`): [docs/TESTING.md](docs/TESTING.md).
 
 ## Verifying a consumer repo
 

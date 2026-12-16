@@ -719,7 +719,7 @@ version, `terraform.PROVIDER_VERSION`, kept in step with
 | **Output format** | `FORMATS`, `render_document`, `TERRAFORM_FORMATS` if Terraform-like | `prune_output` works from the manifest, so a new suffix needs no pruning change. Add an end-to-end case in `tests/test_resources.py`. |
 | **Resource kind** | One `Kind` entry in `kinds.py`, added to `KINDS`, with its `section` name, `include_by_default` (only Model today); a schema in `overlay/overlay.json` and `schemas/` if the kind has an authoring schema (then add it to `tools/gen_schemas.py` and `schemas.NAMES`); a body hook in `terraform._BODY_HOOKS` if its Terraform body needs one | The pipeline, selection, layering, output naming and pruning need no edits. Add a fixture document and cases for its checks; re-export the provider schema if it has a resource. A kind with no provider resource sets `terraform_resource=None`; `check_terraform_kinds` then keeps it out of Terraform runs. A kind whose whole `spec` is a JSON Schema sets `schema_spec=True` (section 4.9). |
 | **Selector operator** | `_CLAUSE`, `clause_matches`; `selector_matches` for new connectives | Unsupported syntax must keep failing loudly; group rules share `rule_matches`. |
-| **Catalog source kind** | `SOURCES`, `infer_source`, the kind branch in `open_catalog` in `catalog_source.py` | HTTPS only, token in headers, all errors through `_scrub`; tests serve fixtures from localhost and never touch the real default location. |
+| **Catalog source kind** | `SOURCES`, `infer_source`, the kind branch in `open_catalog` in `catalog_source.py` | HTTPS only, token in headers, all errors through `_scrub`; the default suite serves fixtures from localhost and never touches the real default location; only the opt-in `real_catalog` test does. |
 | **Reference kind** | `kind()` dispatch in `expand_references`; `expand_catalog_setting` if catalog settings should accept it | One expander for documents and config; secrets are never re-scanned. |
 | **Reference field** | A `kinds.Reference(attribute, target)` in the source kind's `references` (the provider's snake_case attribute); if the target kind is new, its `link_values` and `link_attribute` | The attribute must hold a string or a list of strings. Add a case to `tests/test_links.py`. A field that can make two resources point at each other is caught by `check_no_cycles`. |
 | **Placement rule for a kind** | `Kind.buckets` in `kinds.py` (allowed buckets, first is the default; `None` = required, free-form) | `tools/gen_schemas.py` reads it for the schema; add a fixture document with `metadata`. |
@@ -734,8 +734,15 @@ version, `terraform.PROVIDER_VERSION`, kept in step with
   `tests/fixtures/consumer/` (config, groups, `resources/` with an override
   and a role) cover the main features; keys, routes and the Core-only kinds have
   their own fixture documents, and `core-resources/` is used by tests that build
-  their own config. No test depends on a real catalog or
+  their own config. No default-suite test depends on a real catalog or
   consumer checkout.
+- **One opt-in real-catalog test.** `tests/test_real_catalog.py` (marker
+  `real_catalog`, deselected by `addopts`) fetches the public
+  `epam/ai-dial-resource-catalog` with `catalog_source.fetch_git` and resolves it
+  with its own `ci/resolve.yaml` to json, yaml, tf.json and tf. It expects exit 0,
+  empty stderr, a file for each of Model, Application, ToolSet and
+  ApplicationTypeSchema, and equal file counts across formats. No allowlist: a wrong
+  schema is fixed here, anything else is a catalog defect.
 - **Layers.** `test_resolve.py` covers units (merge, selectors, references,
   YAML semantics); `test_kinds.py` the registry and Role checks;
   `test_resources.py` documents, selection, layering and output through the CLI. `test_terraform.py` and

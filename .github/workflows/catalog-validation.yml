@@ -1,0 +1,42 @@
+name: Catalog validation
+
+# Resolves the public epam/ai-dial-resource-catalog with its own ci/resolve.yaml (validate: error)
+# through tests/test_real_catalog.py. Not a required check: failures show red but do not block merges.
+
+on:
+  pull_request:
+    branches: [development, "release-*"]
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Catalog branch, tag or commit SHA
+        type: string
+        default: development
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.14"
+  POETRY_VERSION: 2.5.2
+
+jobs:
+  real-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: |
+          pip install "poetry==${POETRY_VERSION}"
+          poetry install
+      - name: Resolve the real catalog
+        env:
+          REAL_CATALOG_REF: ${{ inputs.ref || 'development' }}
+        run: poetry run pytest -m real_catalog tests/test_real_catalog.py -v --no-cov
