@@ -1,6 +1,6 @@
 # Local DIAL Core
 
-A disposable [DIAL Core](https://github.com/epam/ai-dial-core) (plus Valkey) for testing resolver output against a real API. Development only; it is not part of the Docker image and holds only a demo key.
+A disposable [DIAL Core](https://github.com/epam/ai-dial-core) (plus Valkey) for testing resolver output against a real API. Development only; it is not part of the Docker image and holds only a demo key. Images are pulled from GHCR (`ghcr.io/epam/ai-dial-core`, `ghcr.io/valkey-io/valkey`) to avoid Docker Hub rate limits on CI runners.
 
 Core runs on the **host**, not in the devcontainer, which has no Docker. The
 devcontainer only makes HTTP calls to it.

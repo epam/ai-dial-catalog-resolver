@@ -757,7 +757,7 @@ version, `terraform.PROVIDER_VERSION`, kept in step with
   reaches it at `http://host.docker.internal:8081`. It is for
   manually applying resolved Terraform output with the `epam/aidial` provider
   (`terraform.PROVIDER_VERSION`, 0.3.10); the Core image is pinned
-  (`epam/ai-dial-core:0.51.0`, which is also `schemas.CORE_VERSION`). Only the
+  (`ghcr.io/epam/ai-dial-core:0.51.0`, which is also `schemas.CORE_VERSION`). Only the
   opt-in `tests/test_core_integration.py` uses it (`DIAL_CORE_TEST_DIR`); besides
   applying output it probes Core's `/v1/admin/validate` with
   `tests/fixtures/core-probe.json` to confirm each kind's required properties.
