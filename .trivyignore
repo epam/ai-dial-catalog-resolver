@@ -1,0 +1,10 @@
+# Temporary suppression, added 2026-12-17, expires 2026-12-31 (Trivy stops applying it after `exp:`).
+#
+# CVE-2026-119586 (HIGH): sqlite-libs "arbitrary command execution via .recover". Fixed in
+# sqlite-libs 3.54.1-r1. Alpine 3.25 published r1 for x86_64 but, as of this date, only r0 for
+# aarch64, so `apk upgrade` in the Dockerfile cannot install the fix and the linux/arm64 scan fails.
+# Exposure is low: the resolver never loads or runs the sqlite3 CLI, and the library is only
+# present because python:3.14-alpine needs it.
+# Remove this entry once the aarch64 package is published (check
+# https://dl-cdn.alpinelinux.org/alpine/v3.25/main/aarch64/) and a rebuild passes without it.
+CVE-2026-119586 exp:2026-12-31

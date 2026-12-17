@@ -9,7 +9,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 version=$("$here/prepare.sh")
 docker build --quiet --build-arg "CORE_VERSION=$version" -t dial-core-ci "$here"
 docker network create dial-ci
-docker run -d --name valkey --network dial-ci valkey/valkey:9 \
+docker run -d --name valkey --network dial-ci ghcr.io/valkey-io/valkey:9 \
   valkey-server --requirepass phu6Kaele2eih0ah --protected-mode no \
   --cluster-enabled no --stop-writes-on-bgsave-error no --replica-read-only no
 docker run -d --name core --network dial-ci -p 8081:8080 \

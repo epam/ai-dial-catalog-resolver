@@ -22,7 +22,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export CORE_PORT="${CORE_PORT:-8081}"
 export CORE_BIND="${CORE_BIND:-0.0.0.0}"
 compose=(docker compose -f "$HERE/docker-compose.yml")
-TAG="$(sed -n 's/^ *image: *epam\/ai-dial-core:\(.*\)/\1/p' "$HERE/docker-compose.yml" | head -n1)"
+TAG="$(sed -n 's|^ *image: *ghcr\.io/epam/ai-dial-core:\(.*\)|\1|p' "$HERE/docker-compose.yml" | head -n1)"
 
 # The host as seen from inside a container.
 container_host_gateway() {

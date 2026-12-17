@@ -8,7 +8,7 @@ name: ai-dial-catalog-resolver-core
 
 services:
   valkey:
-    image: valkey/valkey:9
+    image: ghcr.io/valkey-io/valkey:9
     healthcheck:
       test: ["CMD", "valkey-cli", "-a", "phu6Kaele2eih0ah", "ping"]
       interval: 10s
@@ -26,7 +26,7 @@ services:
     user: "${UID:-1000}"
     ports:
       - "${CORE_BIND:-0.0.0.0}:${CORE_PORT:-8081}:8080"
-    image: epam/ai-dial-core:0.51.0
+    image: ghcr.io/epam/ai-dial-core:0.51.0
     environment:
       AIDIAL_SETTINGS: /opt/settings/settings.json
       JAVA_OPTS: -Dgflog.config=/opt/settings/gflog.xml

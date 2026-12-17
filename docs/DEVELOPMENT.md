@@ -35,7 +35,7 @@ Notes on the development environment:
   `dial-core/core.sh up` and stop it with `dial-core/core.sh down`. Inside the
   devcontainer it is `http://host.docker.internal:8081` (`dial-core/core.sh url`
   prints it; `CORE_URL` overrides) and from the host `http://localhost:8081`.
-- To change the Core version, set the new tag on `image: epam/ai-dial-core:<version>`
+- To change the Core version, set the new tag on `image: ghcr.io/epam/ai-dial-core:<version>`
   in `dial-core/docker-compose.yml` (and the version mentioned in
   `docs/ARCHITECTURE.md`), then run `dial-core/core.sh up` on the host. It recreates
   Core and warns if the running version differs from the pin; the devcontainer needs
