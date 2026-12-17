@@ -19,6 +19,7 @@
 | `tests/test_catalog_source.py` | local/git/archive catalogs against localhost servers: refs, tokens, redirects, unsafe archives, env references |
 | `tests/test_pipeline.py` | end-to-end runs over `tests/fixtures/`, a synthetic catalog + consumer repo: templating, secrets, formats, version pinning |
 | `tests/test_core_integration.py` | opt-in: resolves an external project, applies it to a local DIAL Core and reads it back (see below) |
+| `tests/test_real_catalog.py` | opt-in (`-m real_catalog`): resolves the public resource catalog over the network with its own `ci/resolve.yaml` (see below) |
 | `tests/refresh_provider_schema.sh` | tool, not a test: re-exports the provider schema fixture and records the provider version. Needs `terraform` and `jq` |
 | `tests/check_parity.py` | tool, not a test: asserts YAML parsing matches `yq`. Needs `yq` and `jq` on PATH |
 
@@ -27,6 +28,27 @@ consumer checkout. `tests/fixtures/consumer/config.yaml` configures
 `resources.models` (selection, groups, Terraform settings); the role, key and
 route documents are standalone files under `resources/`, and the other kinds
 (`core-resources/`) are exercised by tests that build their own config.
+
+## Testing against the public resource catalog
+
+`tests/test_real_catalog.py` carries the `real_catalog` marker, which `addopts`
+deselects, so `make test` stays offline. Run it with:
+
+```bash
+.venv/bin/python -m pytest -m real_catalog tests/test_real_catalog.py
+REAL_CATALOG_REF=<branch|tag|sha> .venv/bin/python -m pytest -m real_catalog
+```
+
+It fetches `epam/ai-dial-resource-catalog` (`development` unless `REAL_CATALOG_REF`
+is set) over HTTPS with the resolver's own fetcher, runs the catalog's
+`ci/resolve.yaml` unchanged (`validate: error`) to `json`, `yaml`, `tf.json` and `tf`,
+and requires exit code 0, empty stderr, at least one file of each kind (Model,
+Application, ToolSet, ApplicationTypeSchema) and the same file count in every
+format. There is no allowlist: fix the resolver when a schema is wrong or too
+strict, otherwise report a catalog defect. `.github/workflows/catalog-validation.yml`
+runs it on pull requests, daily and on manual dispatch (input `ref`). It is not
+a required check and does not use `continue-on-error`, so a failure shows red
+without blocking merges.
 
 ## Testing against a local DIAL Core
 

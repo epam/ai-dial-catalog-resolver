@@ -56,6 +56,10 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "real_catalog: resolves the public epam/ai-dial-resource-catalog over the network (opt-in: pytest -m real_catalog)",
+]
+addopts = '-m "not real_catalog"'
 
 [tool.coverage.run]
 omit = ["tests/*", "tools/*"]

@@ -48,7 +48,7 @@ Notes on the development environment:
 - Reset Core's state by stopping it and emptying `dial-core/core-data/` (keep
   `.gitkeep`). The home volume `ai-dial-catalog-resolver-home` persists the venv,
   Terraform plugin cache and shell history across rebuilds.
-- The unit tests (`pytest tests/`) never need Core.
+- The unit tests (`pytest tests/`) never need Core or the network; the opt-in real-catalog test (`pytest -m real_catalog`, see [TESTING.md](TESTING.md)) needs the network.
 
 Building the distributable package (`make dist`) and the plan for publishing it:
 [PUBLISHING.md](PUBLISHING.md).
